@@ -1,0 +1,552 @@
+/* ============================================================
+   互动科普 · 首页逻辑
+   - 课程数据（含每张卡片的微缩动画绘制函数）
+   - 卡片渲染 + 分类筛选 + 关键词搜索
+   - Hero 粒子背景（可见时才渲染，节能）
+   ============================================================ */
+"use strict";
+
+/* ---------------- 课程数据 ---------------- */
+const COURSES = [
+  {
+    id: "fraction", cat: "base", emoji: "🍕", title: "分数入门",
+    desc: "把披萨平均切成几份、取走几份——分母、分子从此不再抽象，分数的大小一看便知。",
+    tags: ["分数", "小学"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36;
+      const rot = t * 0.5, n = 8;
+      c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
+      c.fillStyle = "rgba(251,191,36,0.9)";
+      c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, rot, rot + TAU / n); c.closePath(); c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.3)"; c.lineWidth = 1;
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * TAU;
+        c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      }
+      c.stroke();
+    },
+  },
+  {
+    id: "eqfraction", cat: "base", emoji: "➗", title: "等值分数",
+    desc: "1/2 = 2/4 = 3/6？分子分母同时乘或除以同一个数，分数的大小不变——切细一点，还是那么多。",
+    tags: ["分数", "小学"],
+    thumb: (c, w, h, t) => {
+      const bw = w * 0.72, bx = (w - bw) / 2;
+      const y1 = h * 0.28, y2 = h * 0.64, bh = h * 0.16;
+      const pulse = 0.5 + 0.3 * Math.sin(t * 2);
+      c.fillStyle = "rgba(255,255,255,0.1)"; c.fillRect(bx, y1, bw, bh);
+      c.fillStyle = "rgba(34,211,238,0.85)"; c.fillRect(bx + 1, y1 + 1, bw / 2 - 2, bh - 2);
+      c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 1.2;
+      c.strokeRect(bx, y1, bw, bh);
+      c.beginPath(); c.moveTo(bx + bw / 2, y1); c.lineTo(bx + bw / 2, y1 + bh); c.stroke();
+      c.fillStyle = "rgba(255,255,255,0.1)"; c.fillRect(bx, y2, bw, bh);
+      c.fillStyle = `rgba(244,114,182,${0.4 + pulse})`; c.fillRect(bx + 1, y2 + 1, bw / 2 - 2, bh - 2);
+      c.strokeRect(bx, y2, bw, bh);
+      for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(bx + bw * i / 4, y2); c.lineTo(bx + bw * i / 4, y2 + bh); c.stroke(); }
+    },
+  },
+  {
+    id: "balance", cat: "base", emoji: "⚖️", title: "解方程天平",
+    desc: "方程就是天平：两边同时拿走或平分，天平依旧平衡。跟着提示一步步解出 x，等式性质了然于心。",
+    tags: ["方程", "初中"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h * 0.42;
+      const tilt = Math.sin(t * 1.6) * 0.3, span = w * 0.32;
+      c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, h - 4); c.stroke();
+      const x1 = cx - span, x2 = cx + span;
+      const y1 = cy - Math.sin(tilt) * span * 0.3, y2 = cy + Math.sin(tilt) * span * 0.3;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      c.fillStyle = "rgba(108,140,255,0.9)"; c.fillRect(x1 - 8, y1 + 4, 16, 15);
+      c.fillStyle = "rgba(251,191,36,0.9)"; c.fillRect(x2 - 8, y2 + 4, 16, 15);
+    },
+  },
+  {
+    id: "primes", cat: "base", emoji: "🔢", title: "质数与筛法",
+    desc: "把合数一个个划掉，剩下的就是质数。埃拉托斯特尼筛法，两千年了依然是最优雅的找质数方法。",
+    tags: ["质数", "小学"],
+    thumb: (c, w, h, t) => {
+      const cell = Math.min(w, h) / 5.2;
+      const gx = (w - cell * 5) / 2, gy = (h - cell * 5) / 2;
+      const primes = [2, 3, 5, 7, 11, 13, 17, 19];
+      for (let i = 0; i < 25; i++) {
+        const n = i + 1;
+        const x = gx + (i % 5) * cell, y = gy + Math.floor(i / 5) * cell;
+        if (primes.includes(n)) {
+          c.strokeStyle = "rgba(52,211,153,0.9)"; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(x + cell / 2, y + cell / 2, cell * 0.32, 0, TAU); c.stroke();
+          c.fillStyle = "#e8ecf8";
+        } else {
+          c.fillStyle = "rgba(255,255,255,0.28)";
+        }
+        c.font = `${Math.max(8, cell * 0.34)}px sans-serif`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(n, x + cell / 2, y + cell / 2 + 1);
+      }
+    },
+  },
+  {
+    id: "triarea", cat: "base", emoji: "📏", title: "三角形面积",
+    desc: "两个完全相同的三角形翻一翻、拼一拼，正好凑成一个平行四边形——面积公式自己会说话。",
+    tags: ["面积", "小学"],
+    thumb: (c, w, h, t) => {
+      const u = (Math.sin(t * 0.9) + 1) / 2;
+      const b = w * 0.34, hh = h * 0.4, s = w * 0.12;
+      const scale = Math.min(w / (b + s + 16), h / (hh + 12));
+      const ox = (w - (b + s) * scale) / 2, oy = h * 0.86;
+      const P = (x, y) => [ox + x * scale, oy - y * scale];
+      const A = [0, 0], B = [b, 0], C = [s, hh];
+      const M = [(b + s) / 2, hh / 2];
+      const rot = Math.PI * u;
+      const vx = A[0] - M[0], vy = A[1] - M[1];
+      const Ap = [M[0] + vx * Math.cos(rot) - vy * Math.sin(rot), M[1] + vx * Math.sin(rot) + vy * Math.cos(rot)];
+      const tri = (pts, color) => {
+        c.fillStyle = color;
+        c.beginPath();
+        pts.forEach((p, i) => { const [px, py] = P(...p); i === 0 ? c.moveTo(px, py) : c.lineTo(px, py); });
+        c.closePath(); c.fill();
+      };
+      tri([A, B, C], "rgba(108,140,255,0.85)");
+      if (u > 0.05) { c.globalAlpha = u; tri([C, Ap, B], "rgba(244,114,182,0.8)"); c.globalAlpha = 1; }
+    },
+  },
+  {
+    id: "circarea", cat: "base", emoji: "⭕", title: "圆的周长与面积",
+    desc: "把圆周滚成一条直线、把圆切成扇形拼成长方形——C = 2πr 和 S = πr² 是怎么来的，看得见摸得着。",
+    tags: ["圆", "小学"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.34;
+      c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
+      const a0 = -Math.PI / 2 + t * 0.6, a1 = a0 + TAU / 12;
+      c.fillStyle = "rgba(251,191,36,0.9)";
+      c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, a0, a1); c.closePath(); c.fill();
+      c.strokeStyle = "rgba(34,211,238,0.5)"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R, cy); c.stroke();
+    },
+  },
+  {
+    id: "numberline", cat: "base", emoji: "🐸", title: "负数与数轴",
+    desc: "数轴就是一条马路：加正数往右跳，加负数往左跳。3 + (−5) = −2，跳一跳就明白。",
+    tags: ["负数", "初中"],
+    thumb: (c, w, h, t) => {
+      const y = h * 0.62;
+      c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+      c.strokeStyle = "rgba(255,255,255,0.3)"; c.lineWidth = 1;
+      for (let i = 0; i <= 8; i++) {
+        const tx = w * 0.1 + (i / 8) * w * 0.8;
+        c.beginPath(); c.moveTo(tx, y - 3); c.lineTo(tx, y + 3); c.stroke();
+      }
+      const p = (t * 0.5) % 1;
+      const x = lerp(w * 0.15, w * 0.85, p);
+      const hop = Math.sin(p * Math.PI) * h * 0.22;
+      c.fillStyle = "#34d399";
+      c.beginPath(); c.arc(x, y - hop, 6, 0, TAU); c.fill();
+      c.strokeStyle = "#fff"; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(x, y - hop, 6, 0, TAU); c.stroke();
+    },
+  },
+  {
+    id: "mean", cat: "base", emoji: "📊", title: "平均数",
+    desc: "把高的柱子削平、补到矮的柱子上，大家一样高——这个高度就是平均数，移多补少最直观。",
+    tags: ["统计", "小学"],
+    thumb: (c, w, h, t) => {
+      const u = (Math.sin(t * 0.9) + 1) / 2;
+      const data = [7, 3, 9, 5, 6];
+      const mean = data.reduce((a, b) => a + b, 0) / data.length;
+      const n = data.length;
+      const bw = w * 0.13, gap = w * 0.035;
+      const baseY = h * 0.9, maxH = h * 0.72;
+      for (let i = 0; i < n; i++) {
+        const disp = lerp(data[i], mean, u);
+        const x = (w - n * bw - (n - 1) * gap) / 2 + i * (bw + gap);
+        const bh = (disp / 10) * maxH;
+        c.fillStyle = "rgba(34,211,238,0.75)";
+        c.fillRect(x, baseY - bh, bw, bh);
+        c.strokeStyle = "rgba(34,211,238,0.9)";
+        c.strokeRect(x, baseY - bh, bw, bh);
+      }
+      const meanY = baseY - (mean / 10) * maxH;
+      c.strokeStyle = "rgba(52,211,153,0.9)";
+      c.setLineDash([4, 3]);
+      c.beginPath(); c.moveTo(0, meanY); c.lineTo(w, meanY); c.stroke();
+    },
+  },
+  {
+    id: "sine", cat: "math", emoji: "🌊", title: "单位圆与正弦波",
+    desc: "一个点沿圆周匀速转动，它的高度随时间划出的曲线，就是正弦波。三角函数从此不再只是背公式。",
+    tags: ["三角函数", "入门"],
+    thumb: (c, w, h, t) => {
+      c.strokeStyle = "#22d3ee"; c.lineWidth = 2;
+      c.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const y = h / 2 + Math.sin((x / w) * TAU * 2 - t * 2.4) * h * 0.32;
+        x === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.stroke();
+      const bx = ((t * 1.6) % 1) * w;
+      const by = h / 2 + Math.sin((bx / w) * TAU * 2 - t * 2.4) * h * 0.32;
+      c.fillStyle = "#fff";
+      c.beginPath(); c.arc(bx, by, 4, 0, TAU); c.fill();
+    },
+  },
+  {
+    id: "pythagoras", cat: "math", emoji: "📐", title: "勾股定理的直观证明",
+    desc: "直角三角形两条直角边上的正方形，面积加起来，恰好等于斜边上的正方形。图形会动，定理自然就懂了。",
+    tags: ["几何", "入门"],
+    thumb: (c, w, h, t) => {
+      const s = Math.min(w, h) * 0.4;
+      const cx = w / 2, cy = h / 2;
+      const p = ((t * 0.5) % 1);
+      const a = lerp(0.5, 0.9, Math.abs(Math.sin(t * 0.7)));
+      const x1 = cx - s * a, y1 = cy + s * a * 0.6;
+      const x2 = cx + s * (1 - a), y2 = cy + s * a * 0.6;
+      const x3 = cx, y3 = cy - s * 0.55;
+      c.fillStyle = "rgba(108,140,255,0.85)"; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath(); c.fill();
+      c.fillStyle = "rgba(34,211,238,0.5)";
+      c.fillRect(x1 - (x2 - x1) * 0.5, y1, x2 - x1, (x2 - x1) * 0.5);
+      c.fillStyle = "rgba(244,114,182,0.5)";
+      c.fillRect(x2, y2, (y1 - y3), (x2 - x1) * 0.3);
+    },
+  },
+  {
+    id: "pi", cat: "math", emoji: "🥧", title: "圆周率 π 从何而来",
+    desc: "把圆不断用正多边形逼近，边数越多周长越接近圆。π 就是这样被古人一点点“量”出来的。",
+    tags: ["常数", "入门"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.36;
+      c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+      const n = 6 + Math.floor((Math.sin(t * 0.5) + 1) * 3);
+      c.strokeStyle = "#fbbf24"; c.lineWidth = 2;
+      c.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * TAU - Math.PI / 2;
+        const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+        i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+      }
+      c.stroke();
+      c.fillStyle = "#fff";
+      c.beginPath(); c.arc(cx, cy, 3.5, 0, TAU); c.fill();
+    },
+  },
+  {
+    id: "integral", cat: "math", emoji: "∫", title: "积分：曲线下的面积",
+    desc: "把曲线下的区域切成一条条细长的矩形，切得越细，总面积越接近真实值——这就是积分的灵魂。",
+    tags: ["微积分", "进阶"],
+    thumb: (c, w, h, t) => {
+      const f = (x) => h * 0.72 - Math.sin(x / w * Math.PI * 2 + 0.6) * h * 0.26 - h * 0.08;
+      const sweep = ((t * 0.8) % 1.3) - 0.15;
+      c.strokeStyle = "rgba(34,211,238,0.5)"; c.lineWidth = 2.5;
+      c.beginPath();
+      for (let x = 0; x <= w; x++) { const y = f(x); x === 0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      c.stroke();
+      const n = 14;
+      for (let i = 0; i < n; i++) {
+        const x0 = (i / n) * w, x1 = ((i + 1) / n) * w;
+        if (x0 > sweep * w) break;
+        const hh = h - f(x0);
+        c.fillStyle = `rgba(108,140,255,${0.28 + 0.5 * (1 - i / n)})`;
+        c.fillRect(x0, f(x0), x1 - x0 + 0.5, hh);
+      }
+    },
+  },
+  {
+    id: "fractal", cat: "math", emoji: "🌳", title: "分形：无限嵌套的树",
+    desc: "一根树枝不断分裂成更小的自己，迭代次数越多细节越丰富。大自然里的树，居然藏着一套递归公式。",
+    tags: ["分形", "递归", "进阶"],
+    thumb: (c, w, h, t) => {
+      const sway = Math.sin(t * 1.2) * 0.06;
+      function branch(x, y, ang, len, depth) {
+        if (depth <= 0) return;
+        const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+        c.strokeStyle = `rgba(${140 + depth * 14}, ${200 - depth * 8}, 120, ${0.9})`;
+        c.lineWidth = depth * 0.7;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y2); c.stroke();
+        branch(x2, y2, ang - 0.5 + sway, len * 0.72, depth - 1);
+        branch(x2, y2, ang + 0.5 + sway, len * 0.72, depth - 1);
+      }
+      branch(w / 2, h + 4, -Math.PI / 2, h * 0.3, 7);
+    },
+  },
+  {
+    id: "projectile", cat: "phy", emoji: "🎯", title: "抛体运动",
+    desc: "水平匀速、竖直匀加速——看似复杂的斜抛轨迹，不过是两个独立运动叠加的结果。",
+    tags: ["运动学", "入门"],
+    thumb: (c, w, h, t) => {
+      const g = 0.22, vx = w * 0.13, vy = -h * 0.42;
+      let prev = null;
+      const T = ((t * 1.2) % 1);
+      for (let i = 0; i <= 24; i++) {
+        const tt = (i / 24);
+        if (tt > T) break;
+        const x = tt * vx * 1.4;
+        const y = h - (tt * vy + 0.5 * g * tt * tt * h);
+        if (y > h) break;
+        if (prev) { c.strokeStyle = "rgba(251,191,36,0.7)"; c.lineWidth = 2; c.beginPath(); c.moveTo(prev[0], prev[1]); c.lineTo(x, y); c.stroke(); }
+        prev = [x, y];
+      }
+      c.fillStyle = "#fbbf24";
+      c.beginPath(); c.arc(prev ? prev[0] : 0, prev ? prev[1] : h, 4, 0, TAU); c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.3)"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(0, h - 2); c.lineTo(w, h - 2); c.stroke();
+    },
+  },
+  {
+    id: "pendulum", cat: "phy", emoji: "🕰️", title: "单摆与能量守恒",
+    desc: "摆锤在最高点把动能换成势能，在最低点又把势能换回动能——能量从未消失，只是不断搬家。",
+    tags: ["能量", "简谐运动"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h * 0.2, L = h * 0.55;
+      const ang = Math.sin(t * 2.2) * 0.85;
+      const bx = cx + Math.sin(ang) * L, by = cy + Math.cos(ang) * L;
+      c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(bx, by); c.stroke();
+      c.fillStyle = "#34d399";
+      c.beginPath(); c.arc(bx, by, 8, 0, TAU); c.fill();
+      c.fillStyle = "rgba(255,255,255,0.5)";
+      c.beginPath(); c.arc(cx, cy, 4, 0, TAU); c.fill();
+    },
+  },
+  {
+    id: "orbit", cat: "phy", emoji: "🪐", title: "万有引力与行星轨道",
+    desc: "一颗行星被太阳的引力拉着，又靠惯性向前飞——两种“想逃”与“想留”的力量平衡，就有了椭圆轨道。",
+    tags: ["万有引力", "进阶"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, a = Math.min(w, h) * 0.36, b = a * 0.62;
+      c.strokeStyle = "rgba(255,255,255,0.22)"; c.lineWidth = 1.5;
+      c.beginPath(); c.ellipse(cx, cy, a, b, 0, 0, TAU); c.stroke();
+      const ang = t * 2;
+      const px = cx + Math.cos(ang) * a, py = cy + Math.sin(ang) * b;
+      c.fillStyle = "#fbbf24";
+      c.beginPath(); c.arc(cx, cy, 5, 0, TAU); c.fill();
+      c.fillStyle = "#6c8cff";
+      c.beginPath(); c.arc(px, py, 4, 0, TAU); c.fill();
+    },
+  },
+  {
+    id: "waves", cat: "phy", emoji: "🌊", title: "波的叠加与干涉",
+    desc: "两列波相遇时，位移直接相加：同相变强、反相抵消。干涉条纹背后，就是这条简单的加法。",
+    tags: ["波动", "进阶"],
+    thumb: (c, w, h, t) => {
+      const mid = h / 2;
+      const drawWave = (k, color, wd) => {
+        c.strokeStyle = color; c.lineWidth = wd;
+        c.beginPath();
+        for (let x = 0; x <= w; x++) {
+          const y = mid + Math.sin((x / w) * TAU * 2 - t * 3) * h * 0.24 * k;
+          x === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+        }
+        c.stroke();
+      };
+      drawWave(1, "rgba(34,211,238,0.75)", 1.6);
+      drawWave(0.7, "rgba(244,114,182,0.75)", 1.6);
+      c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = 2.2;
+      c.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const y = mid + (Math.sin((x / w) * TAU * 2 - t * 3) + Math.sin((x / w) * TAU * 1.6 + t * 2.2)) * h * 0.16;
+        x === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.stroke();
+    },
+  },
+];
+
+/* ---------------- 卡片渲染 ---------------- */
+const grid = document.getElementById("courseGrid");
+
+function cardHTML(c) {
+  const catMap = { math: ["math", "数学"], phy: ["phy", "物理"], base: ["base", "基础数学"] };
+  const [catCls, catName] = catMap[c.cat] || ["", c.cat];
+  return `
+    <a class="card" href="lessons/${c.id}.html" data-cat="${c.cat}" data-title="${c.title}" data-tags="${c.tags.join(" ")}">
+      <div class="card-thumb">
+        <canvas></canvas>
+        <span class="thumb-emoji">${c.emoji}</span>
+      </div>
+      <div class="card-body">
+        <h3>${c.title}</h3>
+        <p class="desc">${c.desc}</p>
+        <div class="card-tags">
+          ${c.tags.map(t => `<span class="tag ${t === "入门" ? "adv" : t === "进阶" ? "adv" : ""}">${t}</span>`).join("")}
+          <span class="tag ${catCls}">${catName}</span>
+        </div>
+        <span class="card-cta">开始探索 →</span>
+      </div>
+    </a>`;
+}
+
+function render(filter = "all", kw = "") {
+  kw = kw.trim().toLowerCase();
+  const list = COURSES.filter(c =>
+    (filter === "all" || c.cat === filter) &&
+    (!kw || (c.title + c.desc + c.tags.join(" ")).toLowerCase().includes(kw))
+  );
+  grid.innerHTML = list.length
+    ? list.map(cardHTML).join("")
+    : `<div class="empty-tip">没有找到相关课程，换个关键词试试 🤔</div>`;
+  thumbManager.restart(list);
+}
+
+/* ---------------- 卡片微缩动画（单循环，可重建） ---------------- */
+const thumbManager = (() => {
+  let entries = [], io = null, raf = 0, last = 0, onResize = null,
+      visible = new Set(), loopRunning = false;
+
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    for (const e of entries) {
+      if (!e.draw || !visible.has(e)) continue;
+      e.t += dt;
+      e.ctx.clearRect(0, 0, e.w, e.h);
+      e.draw(e.ctx, e.w, e.h, e.t);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function ensureLoop() {
+    if (loopRunning) return;
+    loopRunning = true;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", () => {
+    cancelAnimationFrame(raf);
+    loopRunning = false;
+    if (!document.hidden && entries.length) ensureLoop();
+  });
+
+  function stop() {
+    if (io) { io.disconnect(); io = null; }
+    if (onResize) { window.removeEventListener("resize", onResize); onResize = null; }
+    cancelAnimationFrame(raf);
+    loopRunning = false;
+    visible.clear();
+    entries = [];
+  }
+
+  function restart(list) {
+    stop();
+    grid.querySelectorAll(".card").forEach((card, i) => {
+      const canvas = card.querySelector("canvas");
+      entries.push({ canvas, card, draw: list[i] ? list[i].thumb : null, t: Math.random() * 10 });
+    });
+    if (!entries.length) return;
+
+    io = new IntersectionObserver((list2) => {
+      list2.forEach(en => {
+        const e = entries.find(x => x.canvas === en.target);
+        if (!e) return;
+        if (en.isIntersecting) visible.add(e); else visible.delete(e);
+      });
+    }, { rootMargin: "80px" });
+    entries.forEach(e => io.observe(e.canvas));
+
+    const fit = (e) => {
+      const cssW = e.canvas.clientWidth || e.canvas.parentElement.clientWidth;
+      const cssH = e.canvas.clientHeight || e.canvas.parentElement.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      e.canvas.width = Math.round(cssW * dpr);
+      e.canvas.height = Math.round(cssH * dpr);
+      e.ctx = e.canvas.getContext("2d");
+      e.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      e.w = cssW; e.h = cssH;
+    };
+    entries.forEach(fit);
+    onResize = () => entries.forEach(fit);
+    window.addEventListener("resize", onResize);
+    ensureLoop();
+  }
+  return { restart };
+})();
+
+/* ---------------- 筛选 + 搜索 ---------------- */
+const filterGroup = document.getElementById("filterGroup");
+const searchInput = document.getElementById("searchInput");
+let curFilter = "all";
+
+filterGroup.addEventListener("click", (e) => {
+  const btn = e.target.closest(".filter-btn");
+  if (!btn) return;
+  curFilter = btn.dataset.filter;
+  filterGroup.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+  render(curFilter, searchInput.value);
+});
+
+searchInput.addEventListener("input", () => render(curFilter, searchInput.value));
+
+/* ---------------- Hero 粒子背景 ---------------- */
+(function heroParticles() {
+  const canvas = document.getElementById("heroCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let w, h, dpr, parts = [], raf = 0, running = false;
+
+  function fit() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    w = rect.width; h = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(70, Math.floor(w * h / 14000));
+    parts = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 1.8 + 0.6,
+      hue: Math.random() > 0.5 ? 222 : 190,
+    }));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  const io = new IntersectionObserver(([en]) => {
+    if (en.isIntersecting) start(); else stop();
+  }, { rootMargin: "100px" });
+  io.observe(canvas);
+
+  function stop() { running = false; cancelAnimationFrame(raf); }
+  function start() {
+    if (running) return;
+    running = true;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  let last = 0;
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts) {
+      p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
+      if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10;
+      ctx.fillStyle = `hsla(${p.hue}, 90%, 75%, 0.55)`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+    }
+    for (let i = 0; i < parts.length; i++) {
+      for (let j = i + 1; j < parts.length; j++) {
+        const dx = parts[i].x - parts[j].x, dy = parts[i].y - parts[j].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 110 * 110) {
+          const a = (1 - Math.sqrt(d2) / 110) * 0.16;
+          ctx.strokeStyle = `rgba(140, 165, 255, ${a})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(parts[i].x, parts[i].y);
+          ctx.lineTo(parts[j].x, parts[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  start();
+})();
+
+/* ---------------- 初始化 ---------------- */
+document.getElementById("statCount").textContent = COURSES.length;
+render();

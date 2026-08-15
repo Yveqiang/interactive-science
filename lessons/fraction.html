@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="分数入门：用披萨学会分数——分母、分子、几分之一，一看就懂。" />
+  <title>分数入门 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学</div>
+      <h1>🍕 分数入门</h1>
+      <p class="lede">把一张披萨平均切成几份，取其中的几份——这就是分数。分母告诉你“切成几份”，分子告诉你“取走几份”。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>披萨里的分数</h2>
+      <p>
+        把一张圆披萨<strong>平均</strong>分成 n 份，每一份就是 <strong>1/n</strong>（读作 n 分之一）。
+        如果你拿走了 m 份，就是 <strong>m/n</strong>。
+      </p>
+      <span class="formula"><span class="hl">m / n</span> &nbsp;→&nbsp; 分子 m = 取走的份数，分母 n = 平均分成的总份数</span>
+      <p>
+        注意“平均”两个字非常关键：只有每份一样大，才叫分数。切披萨时手一抖，切得大小不一，那就不是分数啦！
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>分母</strong> 从 2 调到 8：披萨切得越来越细，每一份越来越小，所以 1/8 比 1/2 小。</li>
+        <li>把 <strong>分子</strong> 调到和分母一样大：整个披萨都被拿走，m/n = 1（一个整体）。</li>
+        <li>分子超过分母？比如 3/2：说明一个披萨不够，要再加半个。这叫<strong>假分数</strong>（试试分子 > 分母的取值）。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🔢</span>分子</h4><p>在分数线上方，表示“取了多少份”。</p></div>
+        <div class="info-item"><h4><span class="ico">🔢</span>分母</h4><p>在分数线下方，表示“平均分成了几份”。</p></div>
+        <div class="info-item"><h4><span class="ico">⚖️</span>分数的值</h4><p>分子 ÷ 分母。分母越大、分子越小，分数就越小。</p></div>
+      </div>
+
+      <div class="tip">
+        1/2 和 2/4 其实是同一个数！只是切法不同：一个切成 2 份取 1 份，一个切成 4 份取 2 份，拿到的披萨一样多。这就是下一课要学的「等值分数」。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="../index.html">← 返回课程列表</a>
+      <a class="nav-btn" href="eqfraction.html">下一课：等值分数 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class FractionScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.den = 4;   // 分母
+        this.num = 1;   // 分子
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const resetBtn = makeBtn("↺ 重置", () => { this.den = 4; this.num = 1; den.set(4); num.set(1); }, { title: "回到 1/4" });
+
+        const den = makeSlider({ id: "sl-den", label: "分母", min: 2, max: 12, step: 1, value: this.den, onInput: v => { this.den = v; } });
+        const num = makeSlider({ id: "sl-num", label: "分子", min: 0, max: 12, step: 1, value: this.num, onInput: v => { this.num = v; } });
+
+        box.append(resetBtn, makeSep(), den.row, num.row);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const n = this.den, m = this.num;
+        const cx = w * 0.26, cy = h * 0.46;
+        const R = Math.min(h * 0.3, w * 0.2);
+
+        /* ---- 披萨（圆） ---- */
+        const drawPizza = (pcx, pcy, pr, filled, total) => {
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.25)";
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < total; i++) {
+            const a = (i / total) * TAU - Math.PI / 2;
+            ctx.beginPath(); ctx.moveTo(pcx, pcy); ctx.lineTo(pcx + Math.cos(a) * pr, pcy + Math.sin(a) * pr); ctx.stroke();
+          }
+          if (filled > 0) {
+            const a0 = -Math.PI / 2, a1 = a0 + (filled / total) * TAU;
+            ctx.fillStyle = "rgba(251,191,36,0.85)";
+            ctx.beginPath();
+            ctx.moveTo(pcx, pcy);
+            ctx.arc(pcx, pcy, pr, a0, a1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "rgba(255,255,255,0.6)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, TAU); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          for (let i = 0; i < 8; i++) {
+            const a = i * (TAU / 8) + 0.4;
+            ctx.beginPath(); ctx.arc(pcx + Math.cos(a) * pr * 0.55, pcy + Math.sin(a) * pr * 0.55, 2, 0, TAU); ctx.fill();
+          }
+        };
+
+        if (m <= n) {
+          drawPizza(cx, cy, R, m, n);
+          drawPill(ctx, cx, cy + R + 24, `${m} / ${n}`, { size: 20, color: "#fbbf24", bg: "rgba(10,14,28,0.72)" });
+        } else {
+          // 假分数：1 个完整 + 余份
+          const R2 = R * 0.62;
+          drawPizza(cx - R * 0.55, cy, R2, n, n);
+          drawPizza(cx + R * 0.55, cy, R2, m - n, n);
+          drawPill(ctx, cx, cy + R + 24, `${m} / ${n} = 1 + ${m - n}/${n}`, { size: 18, color: "#fbbf24", bg: "rgba(10,14,28,0.72)" });
+        }
+
+        /* ---- 长条（同一分数的条形表示） ---- */
+        const barX = w * 0.52, barY = h * 0.3, barW = w * 0.4, barH = Math.min(46, h * 0.12);
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        roundRect(ctx, barX, barY, barW, barH, 8); ctx.fill();
+        const seg = barW / n;
+        const fillCount = Math.min(m, n);
+        for (let i = 0; i < n; i++) {
+          if (i < fillCount) {
+            ctx.fillStyle = "rgba(34,211,238,0.8)";
+            roundRect(ctx, barX + i * seg + 1, barY + 1, seg - 2, barH - 2, 6); ctx.fill();
+          } else {
+            ctx.strokeStyle = "rgba(255,255,255,0.2)";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(barX + i * seg, barY); ctx.lineTo(barX + i * seg, barY + barH); ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 1.6;
+        roundRect(ctx, barX, barY, barW, barH, 8); ctx.stroke();
+
+        if (m > n) {
+          // 多出的部分
+          const exW = barW * (m - n) / n;
+          ctx.fillStyle = "rgba(34,211,238,0.5)";
+          roundRect(ctx, barX, barY + barH + 8, exW, barH * 0.5, 6); ctx.fill();
+          ctx.strokeStyle = "rgba(34,211,238,0.8)";
+          ctx.lineWidth = 1.4;
+          roundRect(ctx, barX, barY + barH + 8, exW, barH * 0.5, 6); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.6)";
+          ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillText(`+ ${m - n}/${n}`, barX + exW + 10, barY + barH + 8);
+          ctx.fillText("平均分成 " + n + " 份，取走 " + m + " 份（超过 1 个整体）", barX, barY + barH + 32);
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.6)";
+          ctx.font = "13px " + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText("平均分成 " + n + " 份，取走 " + m + " 份", barX, barY + barH + 24);
+        }
+
+        /* ---- 数值/假分数提示 ---- */
+        const val = m / n;
+        const parts = [];
+        if (m === 0) parts.push("0");
+        else if (m === n) parts.push("= 1（整个）");
+        else if (m > n) parts.push(`= 1 + ${m - n}/${n}（超过一个）`);
+        else parts.push(`= ${fmt(val, 3)}`);
+        drawPill(ctx, barX + barW / 2, h - 26, `${m}/${n} ${parts.join(" ")}`, { size: 15, bg: "rgba(10,14,28,0.72)" });
+
+        drawTag(ctx, 8, 10, "披萨 = 一个整体", "rgba(251,191,36,0.85)");
+        drawTag(ctx, w - 8, 10, "长条表示同一分数", "rgba(34,211,238,0.85)", { right: true });
+      }
+    }
+
+    const anim = new FractionScene("scene");
+  </script>
+</body>
+</html>

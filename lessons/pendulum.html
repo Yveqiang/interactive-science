@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="单摆与能量守恒：动能与势能互相转化、总量不变，简谐运动的直观演示。" />
+  <title>单摆与能量守恒 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕰️</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 物理</div>
+      <h1>🕰️ 单摆与能量守恒</h1>
+      <p class="lede">摆锤荡到最高点，速度为零、势能最大；荡过最低点，势能最小、速度最快。动能与势能此消彼长，总和始终不变。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 10"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>能量在“搬家”，从不消失</h2>
+      <p>
+        单摆只有两种能量：<strong>动能</strong> K = ½mv²（跟速度有关）和 <strong>势能</strong> U = mgh（跟高度有关）。
+        没有摩擦时，二者之和恒定：
+      </p>
+      <span class="formula">E = K + U = ½ m v² + m g h = <span class="hl">常数</span></span>
+      <p>
+        摆锤从最高点释放：势能最大 → 一路下摆，势能变成动能 → 最低点动能最大、速度最快 →
+        继续上摆，动能又变回势能 → 另一侧最高点停下，恰好回到起点的高度。这就是<strong>能量守恒</strong>。
+      </p>
+
+      <h2>单摆与简谐运动</h2>
+      <p>
+        摆角不大（约 &lt; 15°）时，单摆近似做<strong>简谐运动</strong>，周期只与摆长 L 和重力 g 有关，与质量、幅度无关：
+      </p>
+      <span class="formula">T = 2π √(L / g)</span>
+      <p>
+        试试把初始角度调到 60° 以上：摆动不再严格等时（周期变长），小角度近似失效——这正是真实物理与理想模型的差别。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>盯住能量条：蓝色（动能）与粉色（势能）此消彼长，白色轮廓（总能量）纹丝不动。</li>
+        <li>把 <strong>摆长</strong> 拉长，周期明显变慢——T 与 √L 成正比。</li>
+        <li>改变 <strong>初始角度</strong>，感受小角度下周期几乎不变（等时性）。</li>
+      </ul>
+
+      <div class="tip">
+        摆钟的发明（惠更斯，1656 年）正是利用了单摆的等时性——无论摆幅多大（小角度内），摆一下的时间都差不多，所以走得准。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="projectile.html">← 上一课：抛体运动</a>
+      <a class="nav-btn" href="orbit.html">下一课：行星轨道 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class PendulumScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.L = 1.4;          // 摆长 (m)
+        this.theta0 = 35;      // 初始角度 (度)
+        this.theta = this.theta0 * Math.PI / 180;
+        this.omega = 0;        // 角速度
+        this.g = 9.8;
+        this.m = 1;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 暂停", () => {
+          const running = anim.toggle();
+          playBtn.textContent = running ? "⏸ 暂停" : "▶ 播放";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 复位摆锤", () => {
+          this.theta = this.theta0 * Math.PI / 180;
+          this.omega = 0;
+        }, { title: "回到初始角度静止释放" });
+
+        const L = makeSlider({ id: "sl-L", label: "摆长 L", min: 0.5, max: 2.2, step: 0.05, value: this.L, format: v => v.toFixed(2) + " m", onInput: v => { this.L = v; } });
+        const th = makeSlider({ id: "sl-th", label: "初始角度", min: 5, max: 80, step: 1, value: this.theta0, format: v => v + "°", onInput: v => { this.theta0 = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), L.row, th.row);
+      }
+
+      update(dt) {
+        // 数值积分：θ'' = -(g/L)·sinθ（半隐式欧拉）
+        const alpha = -(this.g / this.L) * Math.sin(this.theta);
+        this.omega += alpha * dt;
+        this.theta += this.omega * dt;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const pivotX = w * 0.3, pivotY = h * 0.16;
+        const scale = Math.min(h * 0.6, w * 0.26) / 2.2;
+        const lenPx = this.L * scale;
+
+        // 摆角范围弧（轨迹）
+        const th0 = this.theta0 * Math.PI / 180;
+        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 6]);
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, lenPx, Math.PI / 2 - th0, Math.PI / 2 + th0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 竖直参考线
+        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX, pivotY + lenPx + 8); ctx.stroke();
+
+        // 摆线
+        const bx = pivotX + Math.sin(this.theta) * lenPx;
+        const by = pivotY + Math.cos(this.theta) * lenPx;
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(bx, by); ctx.stroke();
+
+        // 摆锤（含速度辉光）
+        const v = this.omega * this.L;
+        ctx.fillStyle = "#34d399";
+        ctx.shadowColor = "rgba(52,211,153,0.6)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(bx, by, 10, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx, by, 10, 0, TAU); ctx.stroke();
+
+        // 悬点
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.beginPath(); ctx.arc(pivotX, pivotY, 5, 0, TAU); ctx.fill();
+
+        /* ---- 右侧能量条 ---- */
+        const barX = w * 0.66, barW = Math.min(170, w * 0.24), barH = 20;
+        const barY = h * 0.5 - barH / 2;
+        const g = this.g;
+        const hBob = this.L * (1 - Math.cos(this.theta)); // 相对最低点的高度
+        const K = 0.5 * this.m * v * v;
+        const U = this.m * g * hBob;
+        const E = K + U;
+        const Efrac = (x) => clamp(x / E, 0, 1);
+
+        // 背景轨道
+        ctx.fillStyle = "rgba(255,255,255,0.07)";
+        roundRect(ctx, barX, barY, barW, barH, barH / 2);
+        ctx.fill();
+        // 势能
+        ctx.fillStyle = "#f472b6";
+        roundRect(ctx, barX, barY, barW * Efrac(U), barH, barH / 2);
+        ctx.fill();
+        // 动能（叠在势能条之上，独立位置显示更清楚 → 用两行）
+        // 改成两行：上=动能 下=势能，白色=总能
+        ctx.fillStyle = "rgba(255,255,255,0.07)";
+        roundRect(ctx, barX, barY - 26, barW, barH, barH / 2);
+        ctx.fill();
+        ctx.fillStyle = "#22d3ee";
+        roundRect(ctx, barX, barY - 26, barW * Efrac(K), barH, barH / 2);
+        ctx.fill();
+        // 总能轮廓
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 2;
+        roundRect(ctx, barX, barY - 26, barW, barH, barH / 2);
+        ctx.stroke();
+
+        // 标签
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = "12.5px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText("动能 K", barX - 8, barY - 26 + barH / 2);
+        ctx.fillText("势能 U", barX - 8, barY + barH / 2);
+        ctx.textAlign = "right";
+        ctx.fillText(fmt(K, 1) + " J", barX + barW + 8, barY - 26 + barH / 2);
+        ctx.fillText(fmt(U, 1) + " J", barX + barW + 8, barY + barH / 2);
+
+        // 总能量数值
+        drawPill(ctx, barX + barW / 2, barY + barH + 30, `总能量 E = ${fmt(E, 2)} J`, { color: "#fff" });
+
+        // 周期信息
+        const T = 2 * Math.PI * Math.sqrt(this.L / this.g);
+        drawPill(ctx, pivotX + 120, pivotY - 30, `周期 T ≈ ${fmt(T, 3)} s`, { color: "#22d3ee" });
+        drawPill(ctx, pivotX + 120, pivotY - 8, `摆长 L = ${fmt(this.L, 2)} m · θ₀ = ${this.theta0}°`, { size: 12, color: "#9aa4c0" });
+
+        drawTag(ctx, 8, 10, "单摆 · 能量守恒演示", "rgba(52,211,153,0.85)");
+      }
+    }
+
+    const anim = new PendulumScene("scene");
+  </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="解方程天平：方程就像一架天平，两边同时拿走或平分，仍然平衡——这就是解方程的秘诀。" />
+  <title>解方程天平 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学</div>
+      <h1>⚖️ 解方程天平</h1>
+      <p class="lede">方程就像一架天平：左边 = 右边。想解出 x？只要「两边做同样的事」，天平就一直平衡，x 自然水落石出。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>等式的两条铁律</h2>
+      <p>
+        天平两边放的东西一样重，它就保持平衡。对等式做同样的事：
+      </p>
+      <span class="formula">两边同时 <span class="hl">加上或减去</span> 同一个数，等式仍成立<br />
+      两边同时 <span class="hl">乘或除以</span> 同一个不为 0 的数，等式仍成立</span>
+      <p>
+        解方程 <strong>2x + 3 = 7</strong> 的思路：先两边同时拿走 3（抵消掉常数），得到 2x = 4；
+        再两边同时除以 2（让 x 单独站出来），得到 x = 2。每一步天平都稳稳地平衡。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>点一个方程，比如「2x+3=7」，看天平两边的积木：青色方块是未知数 x，黄色是数字。</li>
+        <li>点 <strong>「两边同时拿走…」</strong>：两边的黄色积木一起消失，天平依旧平衡。</li>
+        <li>再点 <strong>「两边同时除以…」</strong>：青色的 x 积木合并成 1 个，答案出现！</li>
+        <li>换几个方程多试几次，体会「两边做同样的事」这个万能方法。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🟦</span>x 积木</h4><p>代表未知数，一个 x 的重量是固定的（我们最后会把它算出来）。</p></div>
+        <div class="info-item"><h4><span class="ico">🟨</span>数字积木</h4><p>代表已知数 1。两边拿走一样多，天平不会倾斜。</p></div>
+        <div class="info-item"><h4><span class="ico">🎯</span>目标</h4><p>让左边只剩 x，右边就是答案：x = ？</p></div>
+      </div>
+
+      <div class="tip">
+        检验答案：把 x = 2 代回原方程 2×2 + 3 = 7 ✓。以后做完题记得代入检验，这是数学家的好习惯！
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="eqfraction.html">← 上一课：等值分数</a>
+      <a class="nav-btn" href="primes.html">下一课：质数与筛法 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const EQUATIONS = [
+      { lx: 1, ln: 2, rn: 5, label: "x + 2 = 5" },
+      { lx: 2, ln: 3, rn: 7, label: "2x + 3 = 7" },
+      { lx: 3, ln: 1, rn: 10, label: "3x + 1 = 10" },
+      { lx: 2, ln: 0, rn: 8, label: "2x = 8" },
+      { lx: 1, ln: 3, rn: 8, label: "x + 3 = 8" },
+      { lx: 4, ln: 2, rn: 14, label: "4x + 2 = 14" },
+      { lx: 2, ln: 5, rn: 13, label: "2x + 5 = 13" },
+    ];
+
+    class BalanceScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.steps = 0;
+        this.activeIdx = 1;
+        this.load(EQUATIONS[1]);
+        this.initControls();
+      }
+
+      load(eq) {
+        this.state = { lx: eq.lx, ln: eq.ln, rn: eq.rn };
+        this.disp = { lx: eq.lx, ln: eq.ln, rn: eq.rn };
+        this.eqLabel = eq.label;
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+
+        // 方程选择
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        const btns = EQUATIONS.map((eq, idx) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.textContent = eq.label;
+          b.addEventListener("click", () => {
+            this.load(eq);
+            this.activeIdx = idx;
+            this.steps = 0;
+            this.syncOpBtns();
+            btns.forEach(x => x.classList.toggle("active", x === b));
+          });
+          return b;
+        });
+        g.append(...btns);
+        box.append(g);
+
+        // 操作按钮
+        const ops = document.createElement("div");
+        ops.className = "filter-group";
+        const minusBtn = document.createElement("button");
+        minusBtn.className = "filter-btn";
+        const divBtn = document.createElement("button");
+        divBtn.className = "filter-btn";
+        this.syncOpBtns = () => {
+          const s = this.state;
+          minusBtn.disabled = s.ln <= 0;
+          minusBtn.textContent = `两边同时拿走 ${s.ln}`;
+          divBtn.disabled = !(s.ln === 0 && s.lx > 1);
+          divBtn.textContent = `两边同时除以 ${s.lx}`;
+        };
+        minusBtn.addEventListener("click", () => {
+          const n = this.state.ln;
+          this.state.ln = 0;
+          this.state.rn -= n;
+          this.steps++;
+          this.syncOpBtns();
+        });
+        divBtn.addEventListener("click", () => {
+          const k = this.state.lx;
+          this.state.lx = 1;
+          this.state.rn /= k;
+          this.steps++;
+          this.syncOpBtns();
+        });
+        ops.append(minusBtn, divBtn);
+
+        const resetBtn = makeBtn("↺ 重来", () => {
+          this.load(EQUATIONS[this.activeIdx]);
+          this.steps = 0;
+          this.syncOpBtns();
+        }, { title: "回到这个方程的开始" });
+
+        box.append(ops, resetBtn);
+        this.syncOpBtns();
+        btns[1].classList.add("active");
+      }
+
+      update(dt) {
+        // 积木数量平滑动画
+        for (const k of ["lx", "ln", "rn"]) {
+          this.disp[k] += (this.state[k] - this.disp[k]) * Math.min(1, dt * 5);
+          if (Math.abs(this.state[k] - this.disp[k]) < 0.01) this.disp[k] = this.state[k];
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const cx = w / 2, pivotY = h * 0.12;
+        const span = Math.min(w * 0.34, 320);
+        const panY = h * 0.55;
+
+        /* 天平支架 */
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, pivotY + 14); ctx.lineTo(cx, h * 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - span - 40, h * 0.9); ctx.lineTo(cx + span + 40, h * 0.9); ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx, pivotY); ctx.lineTo(cx - span, panY - 12); ctx.moveTo(cx, pivotY); ctx.lineTo(cx + span, panY - 12); ctx.stroke();
+
+        /* 托盘 */
+        const drawPan = (x, y, wdt) => {
+          ctx.beginPath();
+          ctx.moveTo(x - wdt / 2, y);
+          ctx.lineTo(x - wdt / 2 + 6, y + 14);
+          ctx.lineTo(x + wdt / 2 - 6, y + 14);
+          ctx.lineTo(x + wdt / 2, y);
+          ctx.strokeStyle = "rgba(255,255,255,0.5)";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 12); ctx.stroke();
+        };
+        drawPan(cx - span, panY - 12, 130);
+        drawPan(cx + span, panY - 12, 130);
+
+        /* 积木堆 */
+        const block = 24;
+        const drawStack = (x, yBottom, count, color, label) => {
+          const n = Math.max(0, Math.round(count));
+          for (let i = 0; i < n; i++) {
+            const by = yBottom - (i + 1) * block;
+            ctx.fillStyle = color;
+            roundRect(ctx, x - block / 2, by, block, block - 2, 5);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.55)";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = "#fff";
+            ctx.font = "700 13px sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(label, x, by + (block - 2) / 2);
+          }
+          // 小数部分（动画中）
+          const frac = count - Math.floor(count);
+          if (frac > 0.05) {
+            const by = yBottom - (n + frac) * block;
+            ctx.globalAlpha = frac;
+            ctx.fillStyle = color;
+            roundRect(ctx, x - block / 2, by, block, frac * block, 4);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        };
+
+        // 左盘：x 积木 + 数字积木；右盘：数字积木
+        drawStack(cx - span, panY + 10, this.disp.lx, "rgba(108,140,255,0.9)", "x");
+        drawStack(cx - span - block - 14, panY + 10, this.disp.ln, "rgba(251,191,36,0.9)", "1");
+        drawStack(cx + span, panY + 10, this.disp.rn, "rgba(251,191,36,0.9)", "1");
+
+        /* 等式文本 */
+        const s = this.state;
+        const solved = s.ln === 0 && s.lx === 1;
+        const eqText = solved ? `x = ${s.rn}` : `${s.lx > 1 ? s.lx + "x" : "x"}${s.ln > 0 ? " + " + s.ln : ""} = ${s.rn}`;
+        drawPill(ctx, w / 2, h * 0.86, eqText, { size: 22, color: solved ? "#34d399" : "#fff", bg: "rgba(10,14,28,0.78)" });
+
+        // 提示
+        let hint;
+        if (s.ln > 0) hint = `提示：两边同时拿走 ${s.ln}，把常数请出去`;
+        else if (s.lx > 1) hint = `提示：两边同时除以 ${s.lx}，让 x 单独站出来`;
+        else hint = `🎉 解出来了！x = ${s.rn}，代入检验一下吧`;
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.font = "600 14px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(hint, w / 2, h * 0.93);
+
+        drawTag(ctx, 8, 10, "方程 = 天平：两边做同样的事", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new BalanceScene("scene");
+  </script>
+</body>
+</html>

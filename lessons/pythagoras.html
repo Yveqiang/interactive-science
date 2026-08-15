@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="勾股定理直观证明：看四块三角形在正方形里搬家，a² + b² = c² 一目了然。" />
+  <title>勾股定理的直观证明 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 数学</div>
+      <h1>📐 勾股定理的直观证明</h1>
+      <p class="lede">直角三角形斜边上的正方形，面积恰好等于两条直角边上的正方形面积之和。让四块三角形自己“搬个家”，证明就摆在眼前。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 10"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>一个搬家的证明</h2>
+      <p>
+        观察这个动画：大正方形边长为 <strong>a + b</strong>，里面装着四块完全相同的直角三角形。
+        开始时，四块三角形挤在四个角上，中间留下一个斜着的正方形，面积正好是 <strong>c²</strong>。
+      </p>
+      <p>
+        点击播放，让三角形慢慢滑开——它们重新拼成了两个矩形，而中间腾出的空间变成了
+        <strong>两个正方形</strong>：边长分别是 a 和 b。总面积没变，所以：
+      </p>
+      <span class="formula"><span class="hl">c² = a² + b²</span></span>
+      <p>
+        这其实是 <strong>赵爽弦图</strong>（中国古人）和古希腊 <strong>毕达哥拉斯学派</strong> 都用过的证明思路：
+        不计算，只平移，面积自然说话。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>拖动 <strong>变换进度</strong> 滑块，亲手控制三角形搬家的过程，来回看两幅图如何互相转化。</li>
+        <li>改变直角边 <strong>a、b</strong> 的长度，观察斜边 c 如何跟着变化。</li>
+        <li>注意四个角上的直角三角形：它们的形状始终不变，只是位置在移动——这正是“等面积”的关键。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🟦</span>a² 正方形</h4><p>由直角边 a 围成的小正方形，搬家后出现在左下角。</p></div>
+        <div class="info-item"><h4><span class="ico">🟪</span>b² 正方形</h4><p>由直角边 b 围成的正方形，搬家后出现在右上角。</p></div>
+        <div class="info-item"><h4><span class="ico">⬜</span>c² 正方形</h4><p>斜边围成的正方形，面积恰好等于前两者之和。</p></div>
+      </div>
+
+      <div class="tip">
+        只要 a、b 是正数，勾股定理就成立。试着把 a 调成 3、b 调成 4——c 正好是 5（3-4-5 直角三角形）！
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="sine.html">← 上一课：正弦波</a>
+      <a class="nav-btn" href="pi.html">下一课：圆周率 π →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class PythScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.a = 3;
+        this.b = 4;
+        this.u = 0;        // 变换进度 0→1
+        this.autoPlay = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("▶ 播放变换", () => {
+          this.autoPlay = !this.autoPlay;
+          playBtn.textContent = this.autoPlay ? "⏸ 暂停" : "▶ 播放变换";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 归零", () => { this.u = 0; uSlider.set(0); }, { title: "回到起始状态" });
+
+        const uSlider = makeSlider({ id: "sl-u", label: "变换进度", min: 0, max: 1, step: 0.005, value: 0, onInput: v => { this.u = v; } });
+        const aSlider = makeSlider({ id: "sl-a", label: "直角边 a", min: 1.5, max: 5, step: 0.1, value: this.a, onInput: v => { this.a = v; } });
+        const bSlider = makeSlider({ id: "sl-b", label: "直角边 b", min: 1.5, max: 5, step: 0.1, value: this.b, onInput: v => { this.b = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), uSlider.row, aSlider.row, bSlider.row);
+      }
+
+      update(dt) {
+        if (this.autoPlay) {
+          this.u += dt * 0.32;
+          if (this.u > 1) { this.u = 0; }   // 循环演示
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const a = this.a, b = this.b;
+        const c = Math.hypot(a, b);
+        const s = a + b;
+        const scale = Math.min(w * 0.56, h * 0.6) / s;
+        const ox = (w - s * scale) / 2, oy = (h - s * scale) / 2 + 6;
+
+        const P = (x, y) => [ox + x * scale, oy + y * scale];
+        const u = clamp(this.u, 0, 1);
+        const ease = u * u * (3 - 2 * u); // smoothstep
+
+        /* ---- 两种状态的三角形顶点 ----
+           状态 1：四块三角形在四角，中间斜放 c² 正方形
+           状态 2：四块三角形拼成两个 a×b 矩形，中间 a²、b² 正方形
+        */
+        const s1 = [
+          [[0, 0], [b, 0], [0, a]],               // 左下
+          [[0, s], [0, a], [s - b, s]],           // 左上
+          [[s, s], [s - b, s], [s, s - a]],       // 右上
+          [[s, 0], [s, s - a], [b, 0]],           // 右下
+        ];
+        const s2 = [
+          [[0, a], [0, s], [a, s]],               // 左下矩形
+          [[0, a], [a, s], [a, a]],
+          [[a, 0], [s, 0], [s, a]],               // 右上矩形
+          [[a, 0], [s, a], [a, a]],
+        ];
+
+        // 外正方形
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 2;
+        const [x0, y0] = P(0, 0), [x1, y1] = P(s, s);
+        ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+        // 中间正方形（状态 1 时可见）
+        if (u < 1) {
+          const cSq = [
+            [b, 0], [0, a], [s - b, s], [s, s - a],
+          ];
+          ctx.fillStyle = `rgba(251,191,36,${0.5 * (1 - ease)})`;
+          ctx.beginPath();
+          cSq.forEach((p, i) => { const [px, py] = P(...p); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+          ctx.closePath(); ctx.fill();
+          const [mcx, mcy] = P(s / 2, s / 2);
+          ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - ease)})`;
+          ctx.font = "600 15px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(`c²=${fmt(c * c, 1)}`, mcx, mcy);
+        }
+
+        // 状态 2 的两个正方形
+        if (u > 0) {
+          const aSq = [[0, 0], [a, 0], [a, a], [0, a]];
+          const bSq = [[a, a], [s, a], [s, s], [a, s]];
+          ctx.fillStyle = `rgba(34,211,238,${0.45 * ease})`;
+          ctx.beginPath();
+          aSq.forEach((p, i) => { const [px, py] = P(...p); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = `rgba(244,114,182,${0.45 * ease})`;
+          ctx.beginPath();
+          bSq.forEach((p, i) => { const [px, py] = P(...p); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+          ctx.closePath(); ctx.fill();
+          // 面积标签
+          ctx.fillStyle = `rgba(255,255,255,${0.85 * ease})`;
+          ctx.font = "600 15px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(`a²=${fmt(a * a, 1)}`, ...P(a / 2, a / 2));
+          ctx.fillText(`b²=${fmt(b * b, 1)}`, ...P(s - b / 2, s - b / 2));
+        }
+
+        // 四块移动中的三角形
+        const colors = ["#6c8cff", "#22d3ee", "#f472b6", "#a78bfa"];
+        for (let i = 0; i < 4; i++) {
+          const tri = s1[i].map((p, j) => {
+            const [x2, y2] = s2[i][j];
+            return [lerp(p[0], x2, ease), lerp(p[1], y2, ease)];
+          });
+          ctx.fillStyle = colors[i];
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          tri.forEach((p, j) => { const [px, py] = P(...p); j === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); });
+          ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "rgba(255,255,255,0.7)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // 底部信息
+        drawPill(ctx, w / 2, h - 30,
+          `a=${fmt(a, 1)}  b=${fmt(b, 1)}  c=${fmt(c, 2)}   →   ${fmt(a * a, 1)} + ${fmt(b * b, 1)} = ${fmt(c * c, 1)}`,
+          { size: 14, color: "#fff", bg: "rgba(10,14,28,0.72)" });
+        drawTag(ctx, x0, 12, "四块三角形面积始终不变", "rgba(108,140,255,0.85)");
+      }
+    }
+
+    const anim = new PythScene("scene");
+  </script>
+</body>
+</html>

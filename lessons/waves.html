@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="波的叠加与干涉：两列波相遇时位移直接相加，同相增强、反相抵消，还能合成驻波。" />
+  <title>波的叠加与干涉 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 物理</div>
+      <h1>🌊 波的叠加与干涉</h1>
+      <p class="lede">两列波相遇，会“穿过”彼此还是“打起来”？答案是：位移直接相加——同相时浪更高，反相时风平浪静。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>叠加原理：相遇时各加各的</h2>
+      <p>
+        两列波在同一介质中相遇时，每个位置的<strong>位移等于两列波位移之和</strong>，这就是<strong>叠加原理</strong>。
+        波与波可以“穿身而过”互不破坏，相遇那一刻只是临时相加，随后各走各的路——就像两个问候的人群擦肩而过。
+      </p>
+      <span class="formula">y = y<sub>1</sub> + y<sub>2</sub> = A<sub>1</sub>sin(k<sub>1</sub>x−ω<sub>1</sub>t) + A<sub>2</sub>sin(k<sub>2</sub>x−ω<sub>2</sub>t+φ)</span>
+
+      <h2>干涉：增强与抵消</h2>
+      <ul>
+        <li><strong>同相（相位差 0）</strong>：峰峰相遇，振幅相加 → <strong>相长干涉</strong>，声音更响、光更亮。</li>
+        <li><strong>反相（相位差 π）</strong>：峰谷相遇，振幅相减甚至抵消 → <strong>相消干涉</strong>，出现“寂静区”。</li>
+        <li>频率相同的两列波相向而行，还会合成<strong>驻波</strong>：原地振动、不向前传播，中间还有纹丝不动的“节点”。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>相位差</strong> 拖到 0：粉色波与青色波完全重合，合成波振幅最大。</li>
+        <li>把 <strong>相位差</strong> 拖到 π：两波互相抵消，白色合成波几乎变成一条直线。</li>
+        <li>调整 <strong>频率比</strong>：两列波长不同的波叠加，出现“拍频”式的起伏。</li>
+        <li>切换到 <strong>驻波模式</strong>：观察白色合成波原地振动，节点（波不动的地方）清晰可见。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🤝</span>相长干涉</h4><p>波峰遇波峰、波谷遇波谷，振幅 = A₁ + A₂。</p></div>
+        <div class="info-item"><h4><span class="ico">🚫</span>相消干涉</h4><p>波峰遇波谷，振幅 = |A₁ − A₂|，甚至为零。</p></div>
+        <div class="info-item"><h4><span class="ico">🎻</span>驻波</h4><p>乐器弦上的振动就是驻波：节点固定，腹点起伏最大。</p></div>
+      </div>
+
+      <div class="tip">
+        降噪耳机的原理就是“反相声波”：它实时播放与你听到的噪音相位相反的波，让两者在耳道里相消——主动降噪 = 实时反相干涉。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="orbit.html">← 上一课：行星轨道</a>
+      <a class="nav-btn" href="../index.html">返回课程列表 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class WavesScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.mode = "super";   // super | standing
+        this.A1 = 1;
+        this.A2 = 0.8;
+        this.f2 = 1.4;         // 波 2 频率（波 1 为 1）
+        this.phase2 = 0;       // 波 2 相位差（弧度）
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 暂停", () => {
+          const running = anim.toggle();
+          playBtn.textContent = running ? "⏸ 暂停" : "▶ 播放";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置", () => anim.reset(), { title: "重置相位" });
+
+        // 模式切换
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mSuper = document.createElement("button");
+        mSuper.className = "filter-btn active"; mSuper.textContent = "行波叠加";
+        const mStand = document.createElement("button");
+        mStand.className = "filter-btn"; mStand.textContent = "驻波";
+        mSuper.addEventListener("click", () => { this.mode = "super"; mSuper.classList.add("active"); mStand.classList.remove("active"); f2.input.disabled = false; phase2.input.disabled = false; });
+        mStand.addEventListener("click", () => { this.mode = "standing"; mStand.classList.add("active"); mSuper.classList.remove("active"); f2.input.disabled = true; phase2.input.disabled = true; });
+        modeGroup.append(mSuper, mStand);
+
+        const f2 = makeSlider({ id: "sl-f2", label: "频率比 f₂/f₁", min: 0.25, max: 3, step: 0.05, value: this.f2, onInput: v => { this.f2 = v; } });
+        const a2 = makeSlider({ id: "sl-a2", label: "振幅比 A₂/A₁", min: 0.1, max: 1.5, step: 0.05, value: this.A2, onInput: v => { this.A2 = v; } });
+        const phase2 = makeSlider({ id: "sl-ph", label: "相位差 φ", min: 0, max: 6.2832, step: 0.05, value: this.phase2, format: v => fmt(v / Math.PI, 2) + "π", onInput: v => { this.phase2 = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), modeGroup, makeSep(), f2.row, a2.row, phase2.row);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const x0 = w * 0.06, x1 = w * 0.96;
+        const rows = [
+          { y: h * 0.24, label: "波 1", color: "#22d3ee" },
+          { y: h * 0.48, label: "波 2", color: "#f472b6" },
+          { y: h * 0.78, label: "合成 = 波1 + 波2", color: "#ffffff" },
+        ];
+        const ampPx = h * 0.13;
+
+        // 各行轴线
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 1;
+        rows.forEach(r => {
+          ctx.beginPath(); ctx.moveTo(x0, r.y); ctx.lineTo(x1, r.y); ctx.stroke();
+        });
+
+        const N = 240;
+        const wave = (k, wf, ph) => (x, t) => this.A1 * Math.sin(k * x - wf * t + ph);
+        const k1 = TAU / (w * 0.3);        // 波 1 波数（约 3 个波长铺满画面）
+        const k2 = k1 * this.f2;
+
+        // 预计算采样
+        const y1s = [], y2s = [], ys = [];
+        for (let i = 0; i <= N; i++) {
+          const x = x0 + (i / N) * (x1 - x0);
+          const xx = (i / N) * TAU * 3; // 抽象坐标
+          let y1, y2;
+          if (this.mode === "standing") {
+            // 两列反向行波 → 驻波
+            y1 = Math.sin(xx - this.t * 2.2);
+            y2 = Math.sin(xx + this.t * 2.2);
+          } else {
+            y1 = Math.sin(xx - this.t * 2.2);
+            y2 = this.A2 * Math.sin(this.f2 * xx + this.t * 2.2 * this.f2 + this.phase2);
+          }
+          y1s.push(y1); y2s.push(y2); ys.push(y1 + y2);
+        }
+
+        // 波 1
+        rows[0] && this.plot(ctx, x0, x1, rows[0].y, y1s, ampPx, rows[0].color, 2.4);
+        // 波 2
+        this.plot(ctx, x0, x1, rows[1].y, y2s, ampPx, rows[1].color, 2.4);
+        // 合成波（加辉光）
+        ctx.save();
+        ctx.shadowColor = "rgba(255,255,255,0.5)";
+        ctx.shadowBlur = 8;
+        this.plot(ctx, x0, x1, rows[2].y, ys, ampPx, "#ffffff", 3);
+        ctx.restore();
+
+        // 驻波节点高亮
+        if (this.mode === "standing") {
+          const xStep = (x1 - x0) / (N / 3); // 每半波长一个节点
+          ctx.fillStyle = "rgba(52,211,153,0.9)";
+          for (let i = 0; i <= 3; i++) {
+            const nx = x0 + i * xStep;
+            ctx.beginPath(); ctx.arc(nx, rows[2].y, 4, 0, TAU); ctx.fill();
+          }
+          drawPill(ctx, x1 - 60, rows[2].y - ampPx - 18, "● 节点：始终不动", { size: 12, color: "#34d399" });
+        }
+
+        // 行标签
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        rows.forEach((r, i) => {
+          ctx.fillStyle = r.color === "#ffffff" ? "rgba(255,255,255,0.85)" : r.color;
+          ctx.fillText(r.label, x0 + 4, i === 2 ? r.y - ampPx - 14 : r.y - ampPx - 12);
+        });
+
+        drawTag(ctx, 8, 10, this.mode === "standing" ? "驻波：y = 2A·sin(kx)·cos(ωt)" : "叠加：y = y₁ + y₂", "rgba(108,140,255,0.85)");
+      }
+
+      plot(ctx, x0, x1, baseY, samples, ampPx, color, lw) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        samples.forEach((v, i) => {
+          const x = x0 + (i / (samples.length - 1)) * (x1 - x0);
+          const y = baseY - v * ampPx;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    const anim = new WavesScene("scene");
+  </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="分形树：一根树枝无限分裂成更小的自己。递归、自相似与自然之美。" />
+  <title>分形：无限嵌套的树 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 数学</div>
+      <h1>🌳 分形：无限嵌套的树</h1>
+      <p class="lede">一根树枝分叉成两根小树枝，小树枝再分叉成更小的树枝……同样的规则反复套用自己，就长成了一棵“无限”的树。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 10"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>递归：规则调用自己</h2>
+      <p>
+        分形树只有一个规则：<strong>“画一段树枝，然后在末端分两个叉，每根小树枝再执行同样的动作。”</strong>
+        规则里包含它自己——这就是<strong>递归</strong>。每执行一次，叫一层<strong>迭代</strong>。
+      </p>
+      <p>
+        分形的核心概念是 <strong>自相似</strong>：放大任何一个局部，都像整体。树叶的叶脉、河流的分支、闪电的形状，
+        甚至人体里的血管网络，都带着这种“自我复制”的气质。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>迭代深度</strong> 从 0 慢慢加到 9：树从一根光棍，一步步“长满”枝叶。</li>
+        <li>调大 <strong>分叉角度</strong>：树冠从紧凑变开阔；调小则像一把直立的刷子。</li>
+        <li>改变 <strong>长度比</strong>：比值大 → 树枝长得粗壮；比值小 → 细密如蕨类。</li>
+        <li>加入 <strong>随机性</strong>：相同的规则长出不同的树，理解“程序之美”与“自然之美”的关系。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🔁</span>递归深度</h4><p>规则重复执行的次数，每 +1 树枝数量翻倍。</p></div>
+        <div class="info-item"><h4><span class="ico">📐</span>自相似</h4><p>局部 ≈ 整体：任意一小枝都是整棵树的缩小版。</p></div>
+        <div class="info-item"><h4><span class="ico">🌿</span>自然中的分形</h4><p>树木、蕨类、雪花、海岸线——大自然偏爱“自我复制”。</p></div>
+      </div>
+
+      <div class="tip">
+        深度 9 时树枝总数 = 2⁹ ≈ 512 根末端，而画面依然流畅——计算机画递归，比大自然“长”树快得多 😄
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="integral.html">← 上一课：积分入门</a>
+      <a class="nav-btn" href="projectile.html">下一课：抛体运动 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    /* 稳定的伪随机（同一分支每次绘制结果一致，避免闪烁） */
+    function hashRand(i, d, salt) {
+      const s = Math.sin(i * 127.1 + d * 311.7 + salt * 74.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+
+    class FractalScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.depth = 8;
+        this.angle = 0.45;   // 分叉角（弧度）
+        this.ratio = 0.72;   // 长度比
+        this.rand = 0.25;    // 随机度
+        this.leaves = true;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 停止摇曳", () => {
+          const running = anim.toggle();
+          playBtn.textContent = running ? "⏸ 停止摇曳" : "▶ 开始摇曳";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置", () => anim.reset(), { title: "重置动画" });
+
+        const depth = makeSlider({ id: "sl-depth", label: "迭代深度", min: 0, max: 9, step: 1, value: this.depth, onInput: v => { this.depth = v; } });
+        const angle = makeSlider({ id: "sl-angle", label: "分叉角度", min: 0.05, max: 1.1, step: 0.01, value: this.angle, format: v => fmt(v * 180 / Math.PI, 0) + "°", onInput: v => { this.angle = v; } });
+        const ratio = makeSlider({ id: "sl-ratio", label: "长度比", min: 0.45, max: 0.85, step: 0.005, value: this.ratio, onInput: v => { this.ratio = v; } });
+        const rand = makeSlider({ id: "sl-rand", label: "随机度", min: 0, max: 0.6, step: 0.01, value: this.rand, onInput: v => { this.rand = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), depth.row, angle.row, ratio.row, rand.row);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const trunk = Math.min(h * 0.34, w * 0.1);
+        const x0 = w / 2, y0 = h * 0.94;
+        const wind = Math.sin(this.t * 1.4) * 0.05;
+
+        const branch = (x, y, ang, len, d) => {
+          if (d <= 0) {
+            // 叶子：末梢画一个小圆点
+            if (this.leaves) {
+              ctx.fillStyle = `rgba(${90 + hashRand(x, y, 1) * 80}, ${200 + hashRand(x, y, 2) * 40}, ${110 + hashRand(x, y, 3) * 60}, 0.85)`;
+              ctx.beginPath();
+              ctx.arc(x, y, len * 0.16 + 1.2, 0, TAU);
+              ctx.fill();
+            }
+            return;
+          }
+          const sway = wind * (d / this.depth + 0.4);
+          const jitter = (hashRand(Math.round(x * 7), d, 7) - 0.5) * this.rand * 0.5;
+          const x2 = x + Math.cos(ang + sway + jitter) * len;
+          const y2 = y + Math.sin(ang + sway + jitter) * len;
+
+          const t = d / this.depth; // 0=末端 1=主干
+          const r = Math.round(lerp(70, 120, t));
+          const g = Math.round(lerp(120, 72, t));
+          const bl = Math.round(lerp(70, 40, t));
+          ctx.strokeStyle = `rgb(${r},${g},${bl})`;
+          ctx.lineWidth = Math.max(1, len * 0.16 * (0.6 + 0.4 * t));
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          const split = this.angle * (0.75 + hashRand(Math.round(x * 13), d, 5) * 0.5);
+          branch(x2, y2, ang - split, len * this.ratio, d - 1);
+          branch(x2, y2, ang + split, len * this.ratio, d - 1);
+        };
+
+        branch(x0, y0, -Math.PI / 2, trunk, this.depth);
+
+        drawTag(ctx, 8, 10, `迭代深度 ${this.depth} · 末端 ${2 ** Math.max(0, this.depth)} 根`, "rgba(52,211,153,0.85)");
+        drawPill(ctx, w / 2, h - 22, "每一小枝，都是整棵树的缩小版 ✨", { size: 13, bg: "rgba(10,14,28,0.65)" });
+      }
+    }
+
+    const anim = new FractalScene("scene");
+  </script>
+</body>
+</html>

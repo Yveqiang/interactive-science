@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="万有引力与行星轨道：引力拉着行星，惯性推着行星，两种力量平衡出椭圆轨道与开普勒定律。" />
+  <title>万有引力与行星轨道 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 物理</div>
+      <h1>🪐 万有引力与行星轨道</h1>
+      <p class="lede">行星为什么绕太阳转？引力把它往回拉，惯性让它向前飞——两种“拉扯”的平衡，就画出了椭圆轨道。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 10"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>两种“想逃”与“想留”</h2>
+      <p>
+        牛顿的<strong>万有引力定律</strong>说：两个物体互相吸引，力与质量乘积成正比、与距离平方成反比。
+        行星有惯性，总想沿直线飞走（<strong>逃</strong>）；太阳的引力却不断把它拉弯（<strong>留</strong>）。
+        两者恰好平衡时，行星既不飞走也不坠落，而是沿着闭合的椭圆轨道循环。
+      </p>
+      <span class="formula">F = G · M·m / r²</span>
+
+      <h2>开普勒三定律（本图演示前两条）</h2>
+      <ul>
+        <li><strong>第一定律</strong>：行星轨道是椭圆，太阳位于其中一个焦点上——看！太阳并不在正中心。</li>
+        <li><strong>第二定律</strong>：行星与太阳的连线在相等时间内扫过相等的面积——近日点飞得快，远日点飞得慢。</li>
+        <li><strong>第三定律</strong>：公转周期的平方与半长轴的立方成正比：T² ∝ a³。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>离心率</strong> 调到 0.7 以上：轨道被拉得很扁，行星在近日点明显加速“冲”过去。</li>
+        <li>把 <strong>速度</strong> 调大：轨道变成更宽的椭圆，甚至（超过逃逸速度时）直接飞走。</li>
+        <li>调大 <strong>恒星质量</strong>：引力更强，公转一圈更快——第三定律的味道。</li>
+        <li>暂停后观察：<strong>引力方向</strong>永远指向太阳，<strong>速度方向</strong>沿轨道切线，两者夹角不断变化。</li>
+      </ul>
+
+      <div class="tip">
+        彗星的轨道往往离心率接近 1——它们大部分时间在太阳系边缘“慢悠悠”，只有靠近太阳那几周才风驰电掣。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="pendulum.html">← 上一课：单摆与能量</a>
+      <a class="nav-btn" href="waves.html">下一课：波的叠加 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class OrbitScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.e = 0.5;         // 离心率
+        this.GM = 39.478;     // 4π² (AU³/yr²)，模拟日地系统
+        this.a = 1;           // 半长轴 (AU)
+        this.speed = 1;       // 显示速度倍率
+        this.trail = [];
+        this.thetaRef = -2.4; // 扫过面积参考起始角
+        this.resetState();
+        this.initControls();
+      }
+
+      resetState() {
+        const rp = this.a * (1 - this.e);                 // 近日点距离
+        const vp = Math.sqrt(this.GM * (2 / rp - 1 / this.a)); // 近日点速度（vis-viva）
+        this.x = rp; this.y = 0;                           // 从近日点出发（x 正方向）
+        this.vx = 0; this.vy = vp;
+        this.trail = [];
+        this.thetaStart = 0;
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 暂停", () => {
+          const running = anim.toggle();
+          playBtn.textContent = running ? "⏸ 暂停" : "▶ 播放";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置轨道", () => { this.resetState(); }, { title: "回到近日点重新出发" });
+
+        const e = makeSlider({ id: "sl-e", label: "离心率 e", min: 0, max: 0.85, step: 0.01, value: this.e, onInput: v => { this.e = v; this.resetState(); } });
+        const gm = makeSlider({ id: "sl-gm", label: "恒星质量", min: 0.5, max: 2, step: 0.05, value: this.GM / 39.478, format: v => v.toFixed(2) + "×", onInput: v => { this.GM = 39.478 * v; this.resetState(); } });
+        const spd = makeSlider({ id: "sl-spd", label: "速度倍率", min: 0.4, max: 1.5, step: 0.05, value: this.speed, onInput: v => { this.speed = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), e.row, gm.row, spd.row);
+      }
+
+      update(dt) {
+        const simDt = dt * 0.55 * this.speed; // 秒 → 模拟年
+        // 引力数值积分（半隐式欧拉，子步保证稳定性）
+        const steps = 6;
+        const h = simDt / steps;
+        for (let i = 0; i < steps; i++) {
+          const r2 = this.x * this.x + this.y * this.y;
+          const r = Math.sqrt(r2);
+          const ax = -this.GM * this.x / (r2 * r);
+          const ay = -this.GM * this.y / (r2 * r);
+          this.vx += ax * h;
+          this.vy += ay * h;
+          this.x += this.vx * h;
+          this.y += this.vy * h;
+        }
+        // 记录轨迹
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > 400) this.trail.shift();
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        // 椭圆几何
+        const aPx = Math.min(w * 0.36, h * 0.36);
+        const b = this.a * Math.sqrt(1 - this.e * this.e);
+        const bPx = aPx * b / this.a;
+        const c = this.a * this.e;                 // 焦点偏移
+        const cx = w * 0.5, cy = h * 0.5;
+        // 行星从近日点（+x 方向，椭圆右端）出发，太阳焦点位于椭圆中心右侧
+        const fx = cx + c / this.a * aPx;
+
+        // 轨道椭圆（理论路径）
+        ctx.strokeStyle = "rgba(255,255,255,0.3)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.ellipse(cx, cy, aPx, bPx, 0, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 半长轴/焦点参考线
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx - aPx, cy); ctx.lineTo(cx + aPx, cy); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText("a (半长轴)", cx, cy + 8);
+
+        // 行星当前位置（相对太阳）
+        const px = fx + this.x / this.a * aPx;
+        const py = cy - this.y / this.a * aPx;
+
+        /* ---- 扫过的面积（开普勒第二定律）---- */
+        const thetaNow = Math.atan2(this.y, this.x);
+        const p = this.a * (1 - this.e * this.e);
+        const polar = (th) => {
+          const r = p / (1 + this.e * Math.cos(th));
+          return [fx + r * Math.cos(th) / this.a * aPx, cy - r * Math.sin(th) / this.a * aPx];
+        };
+        ctx.fillStyle = "rgba(251,191,36,0.13)";
+        ctx.strokeStyle = "rgba(251,191,36,0.4)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(fx, cy);
+        let th = this.thetaRef;
+        const dth = 0.02;
+        const sweepTo = thetaNow >= this.thetaRef ? thetaNow : thetaNow + TAU;
+        for (; th <= sweepTo; th += dth) {
+          const [sx, sy] = polar(th);
+          ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        /* ---- 行星轨迹 ---- */
+        if (this.trail.length > 1) {
+          ctx.strokeStyle = "rgba(108,140,255,0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          this.trail.forEach((pt, i) => {
+            const tx = fx + pt.x / this.a * aPx;
+            const ty = cy - pt.y / this.a * aPx;
+            i === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty);
+          });
+          ctx.stroke();
+        }
+
+        /* ---- 引力矢量 & 速度矢量 ---- */
+        // 引力：行星指向太阳
+        const r = Math.hypot(this.x, this.y);
+        const gScale = Math.min(46, (this.GM / r / r) * 9);
+        drawArrow(ctx, px, py, fx + (this.x / r) * gScale * 1.5, cy + (this.y / r) * gScale * 1.5,
+          { color: "#f472b6", width: 2.2, head: 10 });
+        // 速度：沿运动方向
+        const vLen = Math.hypot(this.vx, this.vy);
+        const vScale = 40 / vLen;
+        drawArrow(ctx, px, py, px + this.vx * vScale * aPx * 0.02, py - this.vy * vScale * aPx * 0.02,
+          { color: "#22d3ee", width: 2.2, head: 10 });
+
+        // 太阳
+        const sunGrad = ctx.createRadialGradient(fx, cy, 1, fx, cy, 14);
+        sunGrad.addColorStop(0, "#fff7d6");
+        sunGrad.addColorStop(0.4, "#fbbf24");
+        sunGrad.addColorStop(1, "rgba(251,146,60,0.4)");
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath(); ctx.arc(fx, cy, 13, 0, TAU); ctx.fill();
+        drawPill(ctx, fx, cy - 22, "恒星", { size: 11, color: "#fbbf24", bg: "rgba(40,30,10,0.7)" });
+
+        // 行星
+        ctx.fillStyle = "#6c8cff";
+        ctx.shadowColor = "rgba(108,140,255,0.7)";
+        ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(px, py, 6.5, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // 信息
+        const T = 2 * Math.PI * Math.sqrt(this.a ** 3 / this.GM);
+        const rp = this.a * (1 - this.e), ra = this.a * (1 + this.e);
+        drawPill(ctx, w / 2, h - 26,
+          `周期 T = ${fmt(T, 3)} 年 · 近日点 ${fmt(rp, 2)} · 远日点 ${fmt(ra, 2)} AU`,
+          { size: 13.5, bg: "rgba(10,14,28,0.72)" });
+
+        drawTag(ctx, 8, 10, "开普勒第二定律：相等时间扫过相等面积", "rgba(251,191,36,0.85)");
+        drawTag(ctx, w - 8, 10, "🩷 引力 → 恒星 · 💙 速度 → 切线", "rgba(34,211,238,0.85)", { right: true });
+      }
+    }
+
+    const anim = new OrbitScene("scene");
+  </script>
+</body>
+</html>

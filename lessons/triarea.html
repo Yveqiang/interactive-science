@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="三角形面积：两个完全相同的三角形拼成平行四边形，面积就是底×高÷2。" />
+  <title>三角形面积 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📏</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学</div>
+      <h1>📏 三角形面积</h1>
+      <p class="lede">三角形面积 = 底 × 高 ÷ 2。为什么要“÷2”？让两个一模一样的三角形拼一拼，答案自己跳出来。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>拼一拼就知道</h2>
+      <p>
+        任意一个三角形，复制一个和它<strong>完全一样</strong>的，绕着一条边“翻”过去，
+        两个三角形正好拼成一个<strong>平行四边形</strong>。
+      </p>
+      <span class="formula">平行四边形面积 = 底 × 高 &nbsp;→&nbsp; 三角形面积 = <span class="hl">底 × 高 ÷ 2</span></span>
+      <p>
+        平行四边形面积我们已经会算了（底 × 高）。它由<strong>两个相同三角形</strong>组成，
+        所以一个三角形的面积就是平行四边形的一半。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>点「▶ 翻转拼接」，看蓝色的三角形翻过去，和粉色的一起拼成平行四边形。</li>
+        <li>拖动 <strong>底</strong> 和 <strong>高</strong>，观察面积数字的变化：底或高翻倍，面积也翻倍。</li>
+        <li>拖动 <strong>斜度</strong>：三角形的“样子”变了，但只要底和高不变，面积就不变——神奇吧？</li>
+        <li>数一数方格：平行四边形正好占 底×高 个小方格。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">📏</span>底</h4><p>三角形任意一条边都可以当底，通常选水平的边。</p></div>
+        <div class="info-item"><h4><span class="ico">📐</span>高</h4><p>从顶点到底的垂直线段，必须与底垂直。</p></div>
+        <div class="info-item"><h4><span class="ico">➗</span>÷2</h4><p>因为平行四边形 = 两个同样的三角形。</p></div>
+      </div>
+
+      <div class="tip">
+        选不同的边当底，高也跟着变，但 底×高÷2 的结果永远相同——这是检验自己算没算对的好办法！
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="primes.html">← 上一课：质数与筛法</a>
+      <a class="nav-btn" href="circarea.html">下一课：圆的周长与面积 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class TriAreaScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.b = 5;   // 底
+        this.h = 3;   // 高
+        this.s = 2;   // 顶点斜度
+        this.u = 0;   // 拼接进度
+        this.autoPlay = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("▶ 翻转拼接", () => {
+          this.autoPlay = !this.autoPlay;
+          playBtn.textContent = this.autoPlay ? "⏸ 暂停" : "▶ 翻转拼接";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 归零", () => { this.u = 0; uSlider.set(0); }, { title: "回到单个三角形" });
+
+        const uSlider = makeSlider({ id: "sl-u", label: "拼接进度", min: 0, max: 1, step: 0.005, value: 0, onInput: v => { this.u = v; } });
+        const b = makeSlider({ id: "sl-b", label: "底 b", min: 2, max: 8, step: 0.5, value: this.b, onInput: v => { this.b = v; } });
+        const h = makeSlider({ id: "sl-h", label: "高 h", min: 1.5, max: 6, step: 0.5, value: this.h, onInput: v => { this.h = v; } });
+        const s = makeSlider({ id: "sl-s", label: "斜度", min: 0, max: 4, step: 0.2, value: this.s, onInput: v => { this.s = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), uSlider.row, b.row, h.row, s.row);
+      }
+
+      update(dt) {
+        if (this.autoPlay) {
+          this.u += dt * 0.35;
+          if (this.u > 1) this.u = 0;
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const b = this.b, hh = this.h, s = this.s;
+        const u = clamp(this.u, 0, 1);
+
+        // 坐标映射
+        const spanX = b + s + 1.6, spanY = hh + 1.6;
+        const scale = Math.min((w * 0.86) / spanX, (h * 0.68) / spanY);
+        const ox = w * 0.07, oy = h * 0.82;
+        const P = (x, y) => [ox + x * scale, oy - y * scale];
+
+        // 三角形顶点（局部坐标）
+        const A = [0, 0], B = [b, 0], C = [s, hh];
+        const M = [(b + s) / 2, hh / 2];   // BC 中点
+        const rot = Math.PI * u;
+        const vx = A[0] - M[0], vy = A[1] - M[1];
+        const Ap = [ // A 绕 BC 中点旋转 180°×u
+          M[0] + vx * Math.cos(rot) - vy * Math.sin(rot),
+          M[1] + vx * Math.sin(rot) + vy * Math.cos(rot),
+        ];
+
+        // 方格网（跨整个平行四边形区域）
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= b + s; x++) {
+          const [px] = P(x, 0);
+          const [_, py0] = P(0, 0), [__, py1] = P(0, hh);
+          ctx.moveTo(px, py0); ctx.lineTo(px, py1);
+        }
+        for (let y = 0; y <= hh; y++) {
+          const [_, py] = P(0, y);
+          const [px0] = P(0, 0), [px1] = P(b + s, 0);
+          ctx.moveTo(px0, py); ctx.lineTo(px1, py);
+        }
+        ctx.stroke();
+
+        /* 平行四边形（u>0 时淡入） */
+        if (u > 0.02) {
+          ctx.fillStyle = `rgba(255,255,255,0.07)`;
+          ctx.beginPath();
+          [A, B, Ap, C].forEach((p, i) => {
+            const [px, py] = P(...p);
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          });
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = `rgba(255,255,255,${0.4 * u})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        /* 原始三角形（蓝） */
+        ctx.fillStyle = "rgba(108,140,255,0.85)";
+        ctx.strokeStyle = "#8aa5ff";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        [A, B, C].forEach((p, i) => {
+          const [px, py] = P(...p);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        /* 翻转的三角形（粉，透明度随进度） */
+        if (u > 0.02) {
+          ctx.globalAlpha = u;
+          ctx.fillStyle = "rgba(244,114,182,0.8)";
+          ctx.strokeStyle = "#f9a8d4";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          [C, Ap, B].forEach((p, i) => {
+            const [px, py] = P(...p);
+            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          });
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        /* 底和高标注 */
+        const [ax, ay] = P(0, 0), [bx, by] = P(b, 0);
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        drawPill(ctx, (ax + bx) / 2, ay + 18, `底 = ${b}`, { size: 13, color: "#22d3ee", bg: "rgba(10,28,40,0.7)" });
+
+        // 高：从 C 垂直到底边延长线
+        const [cxp, cyp] = P(s, hh);
+        const hx = P(s, 0);
+        ctx.strokeStyle = "rgba(52,211,153,0.9)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(cxp, cyp); ctx.lineTo(hx[0], hx[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        drawPill(ctx, cxp + 26, cyp - 16, `高 = ${hh}`, { size: 13, color: "#34d399", bg: "rgba(10,40,30,0.7)" });
+
+        // 面积结论
+        const paraArea = b * hh;
+        drawPill(ctx, w / 2, h - 24,
+          `平行四边形 = ${fmt(paraArea, 1)} → 三角形 = ${fmt(paraArea / 2, 1)}（底×高÷2）`,
+          { size: 15, bg: "rgba(10,14,28,0.75)" });
+
+        drawTag(ctx, 8, 10, "两个相同三角形 = 一个平行四边形", "rgba(108,140,255,0.85)");
+      }
+    }
+
+    const anim = new TriAreaScene("scene");
+  </script>
+</body>
+</html>

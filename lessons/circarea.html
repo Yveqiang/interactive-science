@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="圆的周长与面积：把圆周展开量一量，把圆切成扇形拼成长方形——π 的秘密全部现形。" />
+  <title>圆的周长与面积 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭕</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学</div>
+      <h1>⭕ 圆的周长与面积</h1>
+      <p class="lede">周长 C = 2πr，面积 S = πr²。π 是怎么钻进圆里的？把圆“拆开”看看——一条直线和一个长方形。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>周长：把圆“拉直”</h2>
+      <p>
+        在圆的边缘做个小标记，让圆在直尺上滚一圈——滚过的长度就是<strong>周长</strong>。
+        有趣的是：任何圆，周长 ÷ 直径 都等于同一个数 π ≈ 3.14159…。
+      </p>
+      <span class="formula">C = π × d = <span class="hl">2πr</span></span>
+
+      <h2>面积：把圆“切成”长方形</h2>
+      <p>
+        把圆沿半径切成许多细小的<strong>扇形</strong>，再把它们交错拼起来，就“长”成了一个
+        <strong>近似长方形</strong>：宽 = 半周长 πr，高 = 半径 r。
+        切得越细，长方形越标准。所以：
+      </p>
+      <span class="formula">S = 长 × 宽 = πr × r = <span class="hl">πr²</span></span>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>「周长」模式：点播放，看圆在直尺上滚动，一圈的长度正好是 2πr。</li>
+        <li>「面积」模式：把 <strong>扇形数量</strong> 调到 40，拼出的“长方形”边缘变得平平整整。</li>
+        <li>改变半径 r：周长和面积随 r 变化——注意面积涨得快得多（r 变成 2 倍，面积变 4 倍）。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🟡</span>直径 d</h4><p>穿过圆心、两端在圆上的线段，d = 2r。</p></div>
+        <div class="info-item"><h4><span class="ico">π</span>圆周率</h4><p>周长 ÷ 直径 ≈ 3.14159…，永远不变。</p></div>
+        <div class="info-item"><h4><span class="ico">📦</span>面积的秘密</h4><p>圆面积 = 拼成长方形的面积，πr² 就是这么来的。</p></div>
+      </div>
+
+      <div class="tip">
+        自行车轮每转一圈走 2πr 米；比萨的尺寸是直径，但“量”却看面积 πr²——12 寸比萨其实比两个 6 寸大得多！
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="triarea.html">← 上一课：三角形面积</a>
+      <a class="nav-btn" href="numberline.html">下一课：负数与数轴 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class CircAreaScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.mode = "circ";   // circ 周长 | area 面积
+        this.r = 2.5;
+        this.N = 12;          // 扇形数量
+        this.prog = 0;        // 周长滚动进度 / 面积拼接进度
+        this.u = 0;           // 面积拼接
+        this.running = true;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 暂停", () => {
+          this.running = !this.running;
+          playBtn.textContent = this.running ? "⏸ 暂停" : "▶ 播放";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置", () => { this.prog = 0; this.u = 0; }, { title: "回到起点" });
+
+        // 模式切换
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mC = document.createElement("button");
+        mC.className = "filter-btn active"; mC.textContent = "周长";
+        const mA = document.createElement("button");
+        mA.className = "filter-btn"; mA.textContent = "面积";
+        const setMode = (mode) => {
+          this.mode = mode;
+          mC.classList.toggle("active", mode === "circ");
+          mA.classList.toggle("active", mode === "area");
+          nSlider.row.style.display = mode === "area" ? "" : "none";
+        };
+        mC.addEventListener("click", () => setMode("circ"));
+        mA.addEventListener("click", () => setMode("area"));
+        modeGroup.append(mC, mA);
+
+        const r = makeSlider({ id: "sl-r", label: "半径 r", min: 1, max: 5, step: 0.1, value: this.r, onInput: v => { this.r = v; } });
+        const nSlider = makeSlider({ id: "sl-n", label: "扇形数量", min: 4, max: 40, step: 2, value: this.N, onInput: v => { this.N = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), modeGroup, makeSep(), r.row, nSlider.row);
+        nSlider.row.style.display = "none";
+      }
+
+      update(dt) {
+        if (!this.running) return;
+        if (this.mode === "circ") {
+          this.prog = (this.prog + dt * 0.35) % 1;
+        } else {
+          this.u += dt * 0.3;
+          if (this.u > 1) this.u = 0;
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        this.mode === "circ" ? this.drawCirc(ctx, w, h) : this.drawArea(ctx, w, h);
+      }
+
+      /* ---------- 周长模式 ---------- */
+      drawCirc(ctx, w, h) {
+        const r = this.r;
+        const rPx = Math.min(h * 0.26, w * 0.14);
+        const cx = w * 0.24, cy = h * 0.48;
+
+        // 圆 + 直径
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = "rgba(34,211,238,0.7)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(cx - rPx, cy); ctx.lineTo(cx + rPx, cy); ctx.stroke();
+        drawPill(ctx, cx, cy - rPx - 16, `直径 d = ${fmt(2 * r, 1)}`, { size: 12.5, color: "#22d3ee", bg: "rgba(10,28,40,0.7)" });
+
+        // 滚动标记点
+        const ang = this.prog * TAU;
+        const mx = cx + Math.cos(ang) * rPx, my = cy + Math.sin(ang) * rPx;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(mx, my, 6, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(mx, my, 6, 0, TAU); ctx.stroke();
+
+        // 展开的周长（直尺）
+        const rulerY = h * 0.72;
+        const rulerX0 = w * 0.5, rulerX1 = w * 0.96;
+        const maxC = TAU * 5; // r=5 时的周长（抽象单位）
+        const pxPerUnit = (rulerX1 - rulerX0) / maxC;
+        const C = TAU * r;
+        const unroll = C * this.prog;
+
+        // 直尺
+        ctx.strokeStyle = "rgba(255,255,255,0.4)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(rulerX0, rulerY); ctx.lineTo(rulerX1, rulerY); ctx.stroke();
+        ctx.font = "10px sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        for (let v = 0; v <= 5; v++) {
+          const x = rulerX0 + v * pxPerUnit * TAU;
+          ctx.beginPath(); ctx.moveTo(x, rulerY - 5); ctx.lineTo(x, rulerY + 5); ctx.stroke();
+          if (v % 1 === 0) ctx.fillText(v, x, rulerY + 8);
+        }
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        ctx.fillText("单位长度", rulerX0, rulerY + 22);
+
+        // 已展开部分
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(rulerX0, rulerY); ctx.lineTo(rulerX0 + unroll * pxPerUnit, rulerY); ctx.stroke();
+
+        // 虚线连接圆上的点与展开位置
+        ctx.strokeStyle = "rgba(251,191,36,0.4)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(rulerX0 + unroll * pxPerUnit, rulerY - 8); ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawPill(ctx, w / 2, h - 22, `C = 2πr = 2π×${fmt(r, 1)} ≈ ${fmt(C, 2)}`, { size: 16, bg: "rgba(10,14,28,0.72)" });
+        drawTag(ctx, 8, 10, "周长：圆滚一圈的长度", "rgba(251,191,36,0.85)");
+      }
+
+      /* ---------- 面积模式 ---------- */
+      drawArea(ctx, w, h) {
+        const r = this.r, N = this.N;
+        const u = clamp(this.u, 0, 1);
+        const ease = u * u * (3 - 2 * u);
+
+        // 比例：保证拼成的长方形（πr × r）和圆都放得下
+        const scale = Math.min((w * 0.5) / (Math.PI * 5), (h * 0.5) / 5);
+        const cx = w * 0.5, cy = h * 0.5;
+        const rPx = r * scale;
+        const rectW = Math.PI * r * scale, rectH = r * scale;
+
+        // 每个扇形：三角形（圆心 + 弧两端）
+        const colors = ["#6c8cff", "#22d3ee"];
+        for (let i = 0; i < N; i++) {
+          const a0 = (i / N) * TAU - Math.PI / 2;
+          const a1 = ((i + 1) / N) * TAU - Math.PI / 2;
+          // 扇形在圆上的三个顶点（三角形近似）
+          const pie = [
+            [cx, cy],
+            [cx + Math.cos(a0) * rPx, cy + Math.sin(a0) * rPx],
+            [cx + Math.cos(a1) * rPx, cy + Math.sin(a1) * rPx],
+          ];
+          // 长方形中的位置：交错上下两排
+          const row = i % 2, col = Math.floor(i / 2);
+          const sw = rectW / (N / 2);
+          const x0 = cx - rectW / 2 + col * sw;
+          let rectVerts;
+          if (row === 0) {
+            // 底排：底边在下，顶点朝上
+            rectVerts = [
+              [x0, cy + rectH / 2],
+              [x0 + sw, cy + rectH / 2],
+              [x0 + sw / 2, cy - rectH / 2],
+            ];
+          } else {
+            // 顶排：底边在上，顶点朝下
+            rectVerts = [
+              [x0, cy - rectH / 2],
+              [x0 + sw, cy - rectH / 2],
+              [x0 + sw / 2, cy + rectH / 2],
+            ];
+          }
+          const tri = pie.map((p, k) => [
+            lerp(p[0], rectVerts[k][0], ease),
+            lerp(p[1], rectVerts[k][1], ease),
+          ]);
+          ctx.fillStyle = colors[i % 2];
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          tri.forEach((p, k) => k === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (u > 0.5) {
+            ctx.strokeStyle = "rgba(255,255,255,0.35)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // 圆轮廓（拼接前）
+        if (u < 0.95) {
+          ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - ease)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, TAU); ctx.stroke();
+        }
+
+        // 长方形轮廓（拼接后）
+        if (u > 0.05) {
+          ctx.strokeStyle = `rgba(255,255,255,${0.55 * ease})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(cx - rectW / 2, cy - rectH / 2, rectW, rectH);
+          ctx.setLineDash([]);
+          // 长宽标注
+          ctx.fillStyle = `rgba(255,255,255,${0.85 * ease})`;
+          ctx.font = "600 13px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(`宽 = 半周长 πr ≈ ${fmt(Math.PI * r, 2)}`, cx, cy - rectH / 2 - 16);
+          ctx.save();
+          ctx.translate(cx - rectW / 2 - 12, cy);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(`高 = r = ${fmt(r, 1)}`, 0, 0);
+          ctx.restore();
+        }
+
+        const area = Math.PI * r * r;
+        drawPill(ctx, w / 2, h - 22, `S = πr² = π×${fmt(r, 1)}² ≈ ${fmt(area, 2)}`, { size: 16, bg: "rgba(10,14,28,0.72)" });
+        drawTag(ctx, 8, 10, "面积：把圆切成扇形，拼成长方形", "rgba(108,140,255,0.85)");
+        drawTag(ctx, w - 8, 10, `扇形 ${N} 片`, "rgba(34,211,238,0.85)", { right: true });
+      }
+    }
+
+    const anim = new CircAreaScene("scene");
+  </script>
+</body>
+</html>

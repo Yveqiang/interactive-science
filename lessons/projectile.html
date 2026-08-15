@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="抛体运动：水平匀速、竖直匀加速。调角度、调初速，看斜抛轨迹如何由两个独立运动叠加而成。" />
+  <title>抛体运动 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 物理</div>
+      <h1>🎯 抛体运动</h1>
+      <p class="lede">把物体斜着抛出去，它会划出漂亮的抛物线。秘密在于：水平方向匀速直线，竖直方向自由落体——两个运动各行其是，互不干扰。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>两个独立运动的叠加</h2>
+      <p>
+        初速度为 v₀、仰角为 θ 的抛体，速度可以拆成两个分量：
+      </p>
+      <span class="formula">v<sub>x</sub> = v₀·cos θ &nbsp;(恒定不变) &nbsp;&nbsp; v<sub>y</sub> = v₀·sin θ − g·t &nbsp;(均匀减小)</span>
+      <p>
+        <strong>水平方向</strong>没有力，所以匀速；<strong>竖直方向</strong>只有重力，所以匀减速再匀加速。
+        两个方向的运动同时发生、互不干扰（这就是 <strong>运动的独立性</strong>），合起来就是抛物线轨迹。
+      </p>
+
+      <h2>几个关键结论</h2>
+      <ul>
+        <li><strong>射程</strong> R = v₀²·sin 2θ / g —— 45° 时射程最远。</li>
+        <li><strong>最大高度</strong> H = v₀²·sin²θ / (2g)。</li>
+        <li><strong>飞行时间</strong> T = 2·v₀·sin θ / g。</li>
+        <li>上升与下降的时间相等，轨迹左右对称。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>固定速度、把角度从 30° 调到 60°：两次的射程居然一样——sin 2θ 是对称的。</li>
+        <li>调到 45°：射程达到最大值。这就是掷铅球、投篮的最优角度（忽略空气阻力时）。</li>
+        <li>调大 <strong>重力</strong>：抛物线立刻变“瘪”，飞行时间变短。</li>
+        <li>打开「自动重放」，观察蓝色（水平速度）始终不变、粉色（竖直速度）先减后增。</li>
+      </ul>
+
+      <div class="tip">
+        篮球投篮时角度大约 50°~55° 更实用？因为出手点高于篮筐，实际最远射程角度会略低于 45°，物理就是这么微妙。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="fractal.html">← 上一课：分形树</a>
+      <a class="nav-btn" href="pendulum.html">下一课：单摆与能量 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class ProjectileScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.angle = 50;      // 度
+        this.speed = 24;      // m/s
+        this.gravity = 1;     // ×g
+        this.t = 0;
+        this.flying = false;
+        this.autoReplay = true;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const fireBtn = makeBtn("🚀 发射", () => { this.flying = true; this.t = 0; }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置", () => { this.flying = false; this.t = 0; }, { title: "重置" });
+        const replayBtn = makeBtn("🔁 自动重放: 开", () => {
+          this.autoReplay = !this.autoReplay;
+          replayBtn.textContent = this.autoReplay ? "🔁 自动重放: 开" : "🔁 自动重放: 关";
+        }, { title: "落地后自动重新发射" });
+
+        const angle = makeSlider({ id: "sl-ang", label: "仰角 θ", min: 10, max: 80, step: 1, value: this.angle, format: v => v + "°", onInput: v => { this.angle = v; } });
+        const speed = makeSlider({ id: "sl-spd", label: "初速度", min: 8, max: 32, step: 0.5, value: this.speed, format: v => v.toFixed(1) + " m/s", onInput: v => { this.speed = v; } });
+        const grav = makeSlider({ id: "sl-g", label: "重力", min: 0.3, max: 2.5, step: 0.1, value: this.gravity, format: v => v.toFixed(1) + "×g", onInput: v => { this.gravity = v; } });
+
+        box.append(fireBtn, resetBtn, replayBtn, makeSep(), angle.row, speed.row, grav.row);
+      }
+
+      g() { return 9.8 * this.gravity; }
+
+      /* 运动学 */
+      xOf(t) { return this.speed * Math.cos(this.angle * Math.PI / 180) * t; }
+      yOf(t) { return this.speed * Math.sin(this.angle * Math.PI / 180) * t - 0.5 * this.g() * t * t; }
+      flightTime() { return 2 * this.speed * Math.sin(this.angle * Math.PI / 180) / this.g(); }
+      range() { return this.speed ** 2 * Math.sin(2 * this.angle * Math.PI / 180) / this.g(); }
+      maxH() { return (this.speed * Math.sin(this.angle * Math.PI / 180)) ** 2 / (2 * this.g()); }
+
+      update(dt) {
+        if (!this.flying) return;
+        const T = this.flightTime();
+        this.t += dt;
+        if (this.t >= T) {
+          if (this.autoReplay) this.t = 0;
+          else { this.t = T; this.flying = false; }
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        // 坐标映射：起点在左下
+        const groundY = h * 0.88;
+        const maxRange = this.speed ** 2 / this.g(); // 45° 射程（上限参考）
+        const scaleX = (w * 0.92) / (maxRange * 1.05);
+        const maxH = this.maxH();
+        const scaleY = (h * 0.78) / Math.max(maxH * 1.25, 12);
+        const X = (m) => w * 0.04 + m * scaleX;
+        const Y = (m) => groundY - m * scaleY;
+
+        // 地面
+        ctx.strokeStyle = "rgba(255,255,255,0.4)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(w, groundY); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+        ctx.fillText("地面 (y=0)", w - 8, groundY - 4);
+
+        // 目标标记（射程处）
+        const R = this.range();
+        ctx.strokeStyle = "rgba(251,191,36,0.8)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(X(R), groundY); ctx.lineTo(X(R), groundY - 14); ctx.stroke();
+        drawPill(ctx, X(R), groundY - 24, "射程 " + fmt(R, 1) + " m", { color: "#fbbf24", bg: "rgba(40,30,10,0.8)" });
+
+        // 预测轨迹（整条抛物线，虚线）
+        const T = this.flightTime();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        for (let t = 0; t <= T + 0.01; t += T / 120) {
+          const x = X(this.xOf(t)), y = Y(this.yOf(t));
+          t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 已飞行的轨迹（实线）
+        if (this.t > 0) {
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let t = 0; t <= this.t + 0.001; t += this.t / 60 || 0.01) {
+            const x = X(this.xOf(t)), y = Y(this.yOf(t));
+            t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // 炮弹当前位置 + 速度矢量
+        const t = this.flying ? this.t : 0;
+        const bx = X(this.xOf(t)), by = Y(Math.max(0, this.yOf(t)));
+        const vx = this.speed * Math.cos(this.angle * Math.PI / 180);
+        const vy = this.speed * Math.sin(this.angle * Math.PI / 180) - this.g() * t;
+        const vScale = 0.55; // 矢量显示比例
+
+        // 速度分量
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(34,211,238,0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + vx * vScale * scaleX, by); ctx.stroke();
+        ctx.strokeStyle = "rgba(244,114,182,0.75)";
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - vy * vScale * scaleY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 合速度矢量
+        drawArrow(ctx, bx, by, bx + vx * vScale * scaleX, by - vy * vScale * scaleY,
+          { color: "rgba(255,255,255,0.9)", width: 2.4, head: 11 });
+
+        // 小球
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(bx, by, 7, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx, by, 7, 0, TAU); ctx.stroke();
+
+        // 图例
+        drawTag(ctx, 8, 10, "水平速度 vₓ 恒定（青）· 竖直速度 vᵧ 变化（粉）", "rgba(108,140,255,0.85)");
+        drawTag(ctx, w - 8, 10, `θ=${this.angle}°  v₀=${fmt(this.speed, 1)}m/s`, "rgba(34,211,238,0.85)");
+      }
+    }
+
+    const anim = new ProjectileScene("scene");
+  </script>
+</body>
+</html>

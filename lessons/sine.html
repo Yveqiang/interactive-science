@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="单位圆与正弦波：看一个点如何绕圆旋转，画出优美的正弦曲线。" />
+  <title>单位圆与正弦波 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 数学</div>
+      <h1>🌊 单位圆与正弦波</h1>
+      <p class="lede">一个点沿圆周匀速旋转，把它的「高度」随时间画出来，就是正弦曲线。三角函数从此不再是背诵的公式。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>从旋转到波浪</h2>
+      <p>
+        想象一个点在单位圆（半径为 1 的圆）上逆时针匀速旋转。把它的 <strong>y 坐标（高度）</strong>单独取出来，
+        记录成一条随时间变化的曲线——这就是 <strong>正弦波</strong>。圆转一圈，曲线刚好完成一个完整的起伏。
+      </p>
+      <span class="formula">y = A · sin(ωt + φ)</span>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">⚙️</span>ω 角速度</h4><p>每秒转过的角度，决定波动的快慢（频率）。</p></div>
+        <div class="info-item"><h4><span class="ico">📏</span>A 振幅</h4><p>离开平衡位置的最大距离，决定波动的高低。</p></div>
+        <div class="info-item"><h4><span class="ico">🔄</span>φ 初相位</h4><p>起点的角度，决定波浪从哪个位置开始。</p></div>
+      </div>
+
+      <h2>正弦、余弦是一家</h2>
+      <p>
+        圆上那个点的 <strong>x 坐标</strong> 对应的曲线叫余弦波：<span class="formula">cos θ = sin(θ + π/2)</span>
+        余弦只是比正弦「提前」了四分之一圈。所以 sin 和 cos 本质上是同一个旋转运动，从两个方向看而已。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>角速度 ω</strong> 调大：波浪立刻变「密」，周期变短。</li>
+        <li>把 <strong>振幅 A</strong> 调小：波浪变「矮」，但形状不变。</li>
+        <li>拖动 <strong>相位 φ</strong>：整条波浪左右平移，感受「从哪里开始」的含义。</li>
+        <li>暂停播放，观察圆上的点与波上的点一一对应的关系。</li>
+      </ul>
+
+      <div class="tip">
+        周期 T = 2π / ω，频率 f = 1 / T。ω 越大，T 越小——这正是「角速度越快，波浪越密」的原因。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="../index.html">← 返回课程列表</a>
+      <a class="nav-btn" href="pythagoras.html">下一课：勾股定理 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class SineScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        // 参数
+        this.omega = 1.6;     // 角速度
+        this.amp = 1.0;       // 振幅
+        this.phase = 0;       // 初相位
+        this.showProj = true; // 显示投影虚线
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 暂停", () => {
+          const running = anim.toggle();
+          playBtn.textContent = running ? "⏸ 暂停" : "▶ 播放";
+        }, { primary: true, title: "播放 / 暂停动画" });
+        const resetBtn = makeBtn("↺ 重置", () => anim.reset(), { title: "回到起点" });
+
+        const omega = makeSlider({ id: "sl-omega", label: "角速度 ω", min: 0.5, max: 4, step: 0.1, value: this.omega, onInput: v => { this.omega = v; } });
+        const amp = makeSlider({ id: "sl-amp", label: "振幅 A", min: 0.2, max: 1.4, step: 0.05, value: this.amp, onInput: v => { this.amp = v; } });
+        const phase = makeSlider({ id: "sl-phase", label: "相位 φ", min: 0, max: 6.2832, step: 0.05, value: this.phase, format: v => fmt(v / Math.PI, 2) + "π", onInput: v => { this.phase = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), omega.row, amp.row, phase.row);
+      }
+
+      onReset() { this.t = 0; }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        // 几何布局
+        const cx = w * 0.21, cy = h * 0.5;
+        const R = Math.min(h * 0.36, w * 0.15, 170);
+        const Rc = Math.min(R * this.amp, h * 0.42); // 圆半径 = 振幅（圆与波同步缩放）
+        const waveX0 = w * 0.42, waveX1 = w * 0.96;
+        const waveY = h * 0.5;
+        const midY = h * 0.5;
+
+        // 当前角度
+        const theta = this.t * this.omega + this.phase;
+        const px = cx + Math.cos(theta) * Rc;
+        const py = cy - Math.sin(theta) * Rc;
+
+        // ---- 单位圆 ----
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, Rc, 0, TAU); ctx.stroke();
+        drawAxes(ctx, cx, cy, "rgba(255,255,255,0.18)");
+
+        // 角度弧
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 0.22, -theta, 0); ctx.stroke();
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "600 14px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("θ", cx + Math.cos(-theta * 0.5) * R * 0.34, cy - Math.sin(-theta * 0.5) * R * 0.34);
+
+        // 半径
+        ctx.strokeStyle = "rgba(255,255,255,0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+        // 投影虚线（圆上的点 → 波的起点）
+        if (this.showProj) {
+          ctx.strokeStyle = "rgba(34,211,238,0.45)";
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(waveX0, py); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, cy); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 圆上的点
+        ctx.fillStyle = "#22d3ee";
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, TAU); ctx.stroke();
+
+        // 单位圆坐标标签（随振幅 A 变化）
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText("A", cx + Rc + 10, cy + 8);
+        ctx.fillText("−A", cx - Rc - 10, cy + 8);
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText("A", cx + 8, cy - Rc - 10);
+
+        // ---- 波形坐标轴 ----
+        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(waveX0, midY); ctx.lineTo(waveX1, midY); ctx.stroke();
+
+        // 波形：正弦 y = A·sin(ωt + φ)，随 t 向右展开（已走过的部分实线，未走的部分淡虚线）
+        const k = 2 * Math.PI / 90; // 每 90px 一个波长
+        const travel = Math.min(waveX1 - waveX0, this.t * this.omega * (waveX1 - waveX0) / (4 * Math.PI) + 200);
+        const fullX = waveX0 + travel;
+
+        // 已走部分（实线亮色）
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = waveX0; x <= fullX && x <= waveX1; x += 1.5) {
+          const y = midY - Math.sin((x - waveX0) * k + theta) * Rc;
+          x === waveX0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // 未走部分（淡色预告）
+        if (fullX < waveX1) {
+          ctx.strokeStyle = "rgba(34,211,238,0.14)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = Math.max(fullX, waveX0); x <= waveX1; x += 1.5) {
+            const y = midY - Math.sin((x - waveX0) * k + theta) * Rc;
+            x === Math.max(fullX, waveX0) ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // 波上的对应点
+        const waveDotX = Math.min(fullX, waveX1);
+        const waveDotY = midY - Math.sin((waveDotX - waveX0) * k + theta) * Rc;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(waveDotX, waveDotY, 5.5, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(waveDotX, waveDotY, 5.5, 0, TAU); ctx.stroke();
+
+        // ---- 信息胶囊（置于图形下方，避免遮挡）----
+        const thetaNorm = ((theta % TAU) + TAU) % TAU;
+        drawPill(ctx, cx, cy + Rc + 22, `θ = ${fmt(thetaNorm / Math.PI, 2)}π`, { color: "#fbbf24", bg: "rgba(10,14,28,0.7)" });
+        drawPill(ctx, waveX0 + 130, midY + Rc + 22, `sin θ = ${fmt(Math.sin(theta), 3)}`, { color: "#22d3ee" });
+
+        // 图例
+        drawTag(ctx, waveX0 + 8, 12, "正弦波 y = A·sin(ωt+φ)", "rgba(34,211,238,0.85)");
+        drawTag(ctx, 8, 12, "单位圆", "rgba(108,140,255,0.85)");
+      }
+    }
+
+    const anim = new SineScene("scene");
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="互动科普——用交互动画把数学、物理讲明白。每个知识点都是一场可亲手操控的演示。" />
+  <title>互动科普 · 用动画看懂数学与物理</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo">🧪</span>
+        <span>互动科普</span>
+      </a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="index.html#courses">课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <canvas id="heroCanvas" class="hero-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-badge">✨ 交互式动画 · 动手探索 · 多端适配</div>
+      <h1>用动画看懂数学与物理</h1>
+      <p class="sub">
+        每个知识点都是一场可亲手操控的演示：拖动滑块、按下播放，让抽象的公式
+        变成眼前看得见的规律。
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><b id="statCount">17</b><span>节互动课程</span></div>
+        <div class="stat"><b>3</b><span>大学科：基础数学 / 数学 / 物理</span></div>
+        <div class="stat"><b>∞</b><span>可探索的参数组合</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar" id="courses">
+    <div class="filter-group" id="filterGroup" role="tablist" aria-label="课程分类">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="base">🎒 基础数学</button>
+      <button class="filter-btn" data-filter="math">🔢 数学</button>
+      <button class="filter-btn" data-filter="phy">⚡ 物理</button>
+    </div>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="搜索课程…" aria-label="搜索课程" />
+    </div>
+  </div>
+
+  <main>
+    <div class="course-grid" id="courseGrid"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+    <p style="margin-top:6px">🖥️ 桌面拖拽滑块 · 📱 手机触屏滑动 · 全部动画本地实时渲染</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

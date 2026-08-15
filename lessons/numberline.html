@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="负数与数轴：在数轴上向右跳是加、向左跳是减，正负数加减一目了然。" />
+  <title>负数与数轴 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学</div>
+      <h1>🐸 负数与数轴</h1>
+      <p class="lede">数轴是一条神奇的“马路”：往右走是加正数，往左走是加负数。负数的加减，跳一跳就明白了。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>数轴：把数排成一条线</h2>
+      <p>
+        规定一个方向为正（通常向右），0 在中间，右边的数是正数，左边的数是负数。
+        数轴上有三个要点：
+      </p>
+      <ul>
+        <li><strong>原点 0</strong>：正负数的分界线。</li>
+        <li><strong>方向</strong>：向右越来越大，向左越来越小（−3 比 −1 更小）。</li>
+        <li><strong>加减即移动</strong>：a + b 就是从 a 出发，b 为正向右跳 b 格，b 为负向左跳 |b| 格。</li>
+      </ul>
+      <span class="formula">3 + (−5) = 3 − 5 = <span class="hl">−2</span> &nbsp;&nbsp;（先到 3，向左跳 5 格）</span>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>起点 a</strong> 设为 3，<strong>步长 b</strong> 设为 −5：青蛙从 3 向左跳 5 格，落在 −2。</li>
+        <li>试试 a = −2、b = −4：两个负数相加，青蛙一路向左，结果是 −6。</li>
+        <li>试试 a = 5、b = −7：从正数跳到负数，体会“越过 0”的感觉。</li>
+        <li>点下面的预设按钮，快速体验常见的正负数组合。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">➕</span>加正数</h4><p>向右跳：3 + 2 = 5。</p></div>
+        <div class="info-item"><h4><span class="ico">➖</span>加负数</h4><p>向左跳：3 + (−2) = 1。</p></div>
+        <div class="info-item"><h4><span class="ico">🧭</span>比大小</h4><p>数轴上右边的数总比左边的大：2 &gt; −3。</p></div>
+      </div>
+
+      <div class="tip">
+        温度计就是一根竖着的数轴：零上 5° 是 +5，零下 3° 是 −3。电梯的楼层、海平面的海拔，全都在用负数。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="circarea.html">← 上一课：圆的周长与面积</a>
+      <a class="nav-btn" href="mean.html">下一课：平均数 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const PRESETS = [
+      [3, 2], [3, -5], [-2, 6], [-4, -3], [5, -7], [-1, 1], [0, -4], [-6, 10],
+    ];
+
+    class NumberLineScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.a = 3;
+        this.b = -5;
+        this.hop = 1;      // 0→1 跳跃动画
+        this.prevA = 3;
+        this.prevB = -5;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("⏸ 暂停跳跃", () => {
+          const running = anim.toggle();
+          playBtn.textContent = running ? "⏸ 暂停跳跃" : "▶ 继续跳跃";
+        }, { primary: true });
+
+        const a = makeSlider({ id: "sl-a", label: "起点 a", min: -8, max: 8, step: 1, value: this.a, onInput: v => { this.prevA = this.a; this.a = v; this.hop = 0; } });
+        const b = makeSlider({ id: "sl-b", label: "步长 b", min: -8, max: 8, step: 1, value: this.b, onInput: v => { this.prevB = this.b; this.b = v; this.hop = 0; } });
+
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        PRESETS.forEach(([pa, pb]) => {
+          const btn = document.createElement("button");
+          btn.className = "filter-btn";
+          btn.textContent = `${pa > 0 ? "" : "("}${pa}${pa > 0 ? "" : ")"} + ${pb > 0 ? "" : "("}${pb}${pb > 0 ? "" : ")"}`;
+          btn.addEventListener("click", () => {
+            this.prevA = this.a; this.prevB = this.b;
+            this.a = pa; this.b = pb;
+            this.hop = 0;
+            a.set(pa); b.set(pb);
+          });
+          g.append(btn);
+        });
+
+        box.append(playBtn, makeSep(), a.row, b.row, makeSep(), g);
+      }
+
+      update(dt) {
+        if (this.hop < 1) this.hop = Math.min(1, this.hop + dt / 1.1);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const lo = -10, hi = 10;
+        const lineY = h * 0.58;
+        const padL = w * 0.07, padR = w * 0.93;
+        const X = (v) => padL + ((v - lo) / (hi - lo)) * (padR - padL);
+
+        // 数轴
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(padL - 20, lineY); ctx.lineTo(padR + 20, lineY); ctx.stroke();
+        // 箭头
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.beginPath();
+        ctx.moveTo(padR + 24, lineY); ctx.lineTo(padR + 12, lineY - 6); ctx.lineTo(padR + 12, lineY + 6);
+        ctx.closePath(); ctx.fill();
+
+        // 刻度
+        ctx.font = "11px sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        for (let v = lo; v <= hi; v++) {
+          const x = X(v);
+          ctx.strokeStyle = "rgba(255,255,255,0.3)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x, lineY - 4); ctx.lineTo(x, lineY + 4); ctx.stroke();
+          if (v % 2 === 0) ctx.fillText(v, x, lineY + 10);
+        }
+        // 0 高亮
+        ctx.fillStyle = "rgba(34,211,238,0.9)";
+        ctx.font = "800 12px sans-serif";
+        ctx.fillText("0", X(0), lineY + 10);
+
+        // 跳跃
+        const ease = this.hop * this.hop * (3 - 2 * this.hop);
+        const jumpFrom = this.prevA;
+        const jumpTo = this.a + this.b;
+        // 箭头的起点：a（如果 a 变了，用 prevA 平滑过渡）
+        const startVal = lerp(jumpFrom, this.a, ease);
+        const curPos = lerp(jumpFrom, jumpTo, ease);
+
+        // 跳跃弧线
+        if (this.b !== 0) {
+          const x0 = X(startVal), x1 = X(jumpTo);
+          const y0 = lineY, y1 = lineY;
+          ctx.strokeStyle = this.b > 0 ? "rgba(34,211,238,0.75)" : "rgba(244,114,182,0.75)";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 - 6);
+          ctx.quadraticCurveTo((x0 + x1) / 2, y0 - 66, x1, y1 - 6);
+          ctx.stroke();
+          // 箭头
+          const ang = this.b > 0 ? 0.6 : Math.PI - 0.6;
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1 - 6);
+          ctx.lineTo(x1 - Math.cos(ang) * 10, y1 - 6 - Math.sin(ang) * 10);
+          ctx.lineTo(x1 - Math.cos(ang) * 10, y1 - 6 + Math.sin(ang) * 10);
+          ctx.closePath(); ctx.fill();
+          // 步长标签
+          drawPill(ctx, (x0 + x1) / 2, y0 - 78, `${this.b > 0 ? "+" : ""}${this.b}`, { size: 13, color: this.b > 0 ? "#22d3ee" : "#f472b6", bg: "rgba(10,14,28,0.7)" });
+        }
+
+        // 青蛙（圆点）
+        const fx = X(curPos);
+        const hopH = Math.sin(this.hop * Math.PI) * 26;
+        ctx.fillStyle = "#34d399";
+        ctx.shadowColor = "rgba(52,211,153,0.6)";
+        ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(fx, lineY - 8 - hopH, 9, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(fx, lineY - 8 - hopH, 9, 0, TAU); ctx.stroke();
+        // 眼睛
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(fx - 3, lineY - 12 - hopH, 2.4, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx + 3, lineY - 12 - hopH, 2.4, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#000";
+        ctx.beginPath(); ctx.arc(fx - 3, lineY - 12 - hopH, 1.2, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx + 3, lineY - 12 - hopH, 1.2, 0, TAU); ctx.fill();
+
+        // 落点标记
+        const result = this.a + this.b;
+        drawPill(ctx, X(result), lineY + 40, `= ${result}`, { size: 15, color: "#fbbf24", bg: "rgba(40,30,10,0.75)" });
+
+        // 表达式
+        const expr = `${this.a} ${this.b >= 0 ? "+" : "−"} ${Math.abs(this.b)} = ${result}`;
+        drawPill(ctx, w / 2, 34, expr, { size: 22, bg: "rgba(10,14,28,0.78)" });
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.font = "13px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(this.b > 0 ? "→ 向右跳（加正数）" : this.b < 0 ? "← 向左跳（加负数）" : "原地不动", w / 2, 62);
+
+        drawTag(ctx, 8, 10, "向右大，向左小", "rgba(34,211,238,0.85)");
+      }
+    }
+
+    const anim = new NumberLineScene("scene");
+  </script>
+</body>
+</html>

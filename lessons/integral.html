@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="积分入门：把曲线下的面积切成细长矩形，切得越细越精确——黎曼和与积分的直觉。" />
+  <title>积分：曲线下的面积 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>∫</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 数学</div>
+      <h1>∫ 积分：曲线下的面积</h1>
+      <p class="lede">曲线围出的面积怎么算？先切成一条条细长的矩形，加在一起——切得越细，答案越精确。这就是积分的灵魂：黎曼和。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>面积：积分的第一直觉</h2>
+      <p>
+        取函数 <strong>f(x) = sin x + 0.35</strong>，我们想知道它在 0 到 2π 之间与 x 轴围出的面积。
+        直接把区间切成 n 段，每段用一个小矩形代替曲边梯形，把 n 个矩形的面积加起来——
+        这个和就叫 <strong>黎曼和</strong>，记作 Sₙ。
+      </p>
+      <span class="formula">S<sub>n</sub> = Σ f(x<sub>i</sub>) · Δx ,&nbsp;&nbsp; Δx = (b − a) / n</span>
+      <p>
+        矩形的“高度”取哪一点很讲究：取每段左端（<strong>左和</strong>）、右端（<strong>右和</strong>）或中点（<strong>中点和</strong>）。
+        中点通常收敛最快。当 n 趋向无穷大，Sₙ 无限逼近真值——这个极限就是 <strong>定积分</strong>。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>拖动 <strong>分割数 n</strong> 从 2 加到 200：误差百分比会一路跳水式下降。</li>
+        <li>切换 <strong>左 / 中 / 右</strong> 取点方式，比较三种矩形的收敛速度。</li>
+        <li>点击「自动加细」：让 n 自动增长，观察面积如何一步步“长满”曲线下方。</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🟦</span>矩形面积</h4><p>高 × 宽：高度由函数值决定，宽度是 Δx。</p></div>
+        <div class="info-item"><h4><span class="ico">📈</span>收敛速度</h4><p>中点法误差 ~ 1/n²，比左右端点法（~1/n）快得多。</p></div>
+        <div class="info-item"><h4><span class="ico">🎯</span>真值</h4><p>本例 ∫₀^{2π}(sin x + 0.35)dx = 0.7π ≈ 2.1991。</p></div>
+      </div>
+
+      <div class="tip">
+        牛顿和莱布尼茨发现：求面积（积分）其实是求导（微分）的逆运算——这就是微积分基本定理，让积分从“慢慢加矩形”变成“直接算原函数”。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="pi.html">← 上一课：圆周率 π</a>
+      <a class="nav-btn" href="fractal.html">下一课：分形树 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class IntegralScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.n = 8;
+        this.rule = "mid";   // left | mid | right
+        this.autoPlay = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("▶ 自动加细", () => {
+          this.autoPlay = !this.autoPlay;
+          playBtn.textContent = this.autoPlay ? "⏸ 暂停" : "▶ 自动加细";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置", () => { this.n = 8; nSlider.set(8); }, { title: "重置分割数" });
+
+        const nSlider = makeSlider({ id: "sl-n", label: "分割数 n", min: 2, max: 200, step: 1, value: this.n, onInput: v => { this.n = v; } });
+
+        // 取点方式按钮组
+        const ruleGroup = document.createElement("div");
+        ruleGroup.className = "filter-group";
+        const rules = [
+          ["left", "左端点"], ["mid", "中点"], ["right", "右端点"],
+        ];
+        const btns = rules.map(([val, label]) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (val === this.rule ? " active" : "");
+          b.textContent = label;
+          b.addEventListener("click", () => {
+            this.rule = val;
+            btns.forEach(x => x.classList.toggle("active", x === b));
+          });
+          return b;
+        });
+        ruleGroup.append(...btns);
+
+        box.append(playBtn, resetBtn, makeSep(), nSlider.row, makeSep(), ruleGroup);
+      }
+
+      update(dt) {
+        if (this.autoPlay) {
+          this.n = Math.min(200, this.n + dt * 90);
+          if (this.n >= 200) this.n = 2;
+        }
+      }
+
+      /* 函数与真值 */
+      f(x) { return Math.sin(x) + 0.35; }
+      exact() { return 0.7 * Math.PI; }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const n = Math.max(2, Math.round(this.n));
+        const a = 0, b = TAU;
+        const padL = 46, padR = 16, padT = 18, padB = 30;
+        const plotW = w - padL - padR, plotH = h - padT - padB;
+        const yMin = -0.4, yMax = 1.5;
+        const X = (x) => padL + ((x - a) / (b - a)) * plotW;
+        const Y = (y) => padT + (1 - (y - yMin) / (yMax - yMin)) * plotH;
+        const zeroY = Y(0);
+
+        // 坐标轴
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(padL + plotW, zeroY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillText("0", padL + 4, zeroY + 4);
+        ctx.textAlign = "center";
+        ctx.fillText("2π", padL + plotW, zeroY + 4);
+        ctx.textAlign = "right";
+        ctx.fillText("y=f(x)", padL - 6, padT + 2);
+
+        // 曲线
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let x = a; x <= b + 0.01; x += (b - a) / 400) {
+          const px = X(x), py = Y(this.f(x));
+          x === a ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // 矩形（黎曼和）
+        const dx = (b - a) / n;
+        let sum = 0;
+        for (let i = 0; i < n; i++) {
+          const xl = a + i * dx, xr = xl + dx;
+          let xh;
+          if (this.rule === "left") xh = xl;
+          else if (this.rule === "right") xh = xr;
+          else xh = (xl + xr) / 2;
+          const fh = this.f(xh);
+          sum += fh * dx;
+          const y0 = Y(0), y1 = Y(fh);
+          ctx.fillStyle = "rgba(108,140,255,0.5)";
+          ctx.fillRect(X(xl), Math.min(y0, y1), X(xr) - X(xl), Math.abs(y1 - y0));
+          ctx.strokeStyle = "rgba(108,140,255,0.9)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(X(xl), Math.min(y0, y1), X(xr) - X(xl), Math.abs(y1 - y0));
+        }
+
+        // 误差信息
+        const exact = this.exact();
+        const err = Math.abs(sum - exact) / exact * 100;
+        drawPill(ctx, w / 2, h - 16,
+          `Sₙ ≈ ${fmt(sum, 5)}   真值 = ${fmt(exact, 5)}   误差 = ${fmt(err, 3)}%`,
+          { size: 14, bg: "rgba(10,14,28,0.75)" });
+
+        // 收敛条（n 的对数刻度）
+        const bx0 = padL, bx1 = padL + plotW, by = padT - 6;
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(bx0, by - 3, bx1 - bx0, 6);
+        const logN = (Math.log2(n) - 1) / (Math.log2(200) - 1); // n:2→200 → 0→1
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(bx0, by - 3, (bx1 - bx0) * logN, 6);
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.font = "10.5px sans-serif";
+        ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        ctx.fillText("分割密度 n=2", bx0, by - 6);
+        ctx.textAlign = "right";
+        ctx.fillText("n=200", bx1, by - 6);
+
+        drawTag(ctx, w - 8, 10, `取点方式：${this.rule === "mid" ? "中点" : this.rule === "left" ? "左端点" : "右端点"}`, "rgba(108,140,255,0.85)", { right: true });
+      }
+    }
+
+    const anim = new IntegralScene("scene");
+  </script>
+</body>
+</html>
