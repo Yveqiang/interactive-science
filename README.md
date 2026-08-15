@@ -2,7 +2,13 @@
 
 一个纯前端构建的交互式动画科普网站：**零依赖、零构建、无需安装**，任意设备（手机 / 平板 / 桌面）打开即用。
 
-## 🚀 快速开始
+## 🌐 在线访问（GitHub Pages 正式版）
+
+**https://yveqiang.github.io/interactive-science/**
+
+任何设备、任何网络均可访问，手机流量也能打开。
+
+## 🚀 快速开始（本地）
 
 **方式一（最简单）：直接双击打开 `index.html`**，即可在浏览器中浏览全部课程。
 
@@ -18,6 +24,20 @@ node tools/serve.js        # 本项目自带极简服务器（默认 8899 端口
 然后访问 `http://localhost:8080`。
 
 > 两种方式均完全离线可用，无需联网。
+
+## 🔄 如何更新线上网站
+
+修改本地文件后，在项目文件夹执行：
+
+```bash
+git add -A
+git commit -m "更新说明"
+git push
+```
+
+推送后约 1 分钟，GitHub Pages 自动更新（无需手动操作）。
+
+> 发布用的仓库：https://github.com/Yveqiang/interactive-science（main 分支）
 
 ## 📚 课程一览
 
