@@ -9,6 +9,190 @@
 /* ---------------- 课程数据 ---------------- */
 const COURSES = [
   {
+    id: "count", cat: "base", grade: "一年级", emoji: "🍎", title: "10 以内数数",
+    desc: "按顺序数、不重复不漏数；认识 0 的两个身份——一个都没有，和尺子上的起点。",
+    tags: ["数数", "一年级"],
+    thumb: (c, w, h, t) => {
+      const n = 6, sp = 30;
+      const x0 = (w - (n - 1) * sp) / 2;
+      for (let i = 0; i < n; i++) {
+        c.fillStyle = i < 3 ? "rgba(251,191,36,0.95)" : "rgba(255,255,255,0.15)";
+        c.beginPath(); c.arc(x0 + i * sp, h * 0.4, 12, 0, TAU); c.fill();
+      }
+      c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(w * 0.1, h * 0.7); c.lineTo(w * 0.9, h * 0.7); c.stroke();
+      c.fillStyle = "rgba(255,255,255,0.4)";
+      for (let i = 0; i <= 5; i++) { c.beginPath(); c.arc(w * 0.1 + (i / 5) * w * 0.8, h * 0.7, 2, 0, TAU); c.fill(); }
+    },
+  },
+  {
+    id: "ordinal", cat: "base", grade: "一年级", emoji: "🐰", title: "基数与序数",
+    desc: "“有几个”是基数，“第几个”是序数。排队问题里的 +1、−1 陷阱，点一点就明白。",
+    tags: ["序数", "一年级"],
+    thumb: (c, w, h, t) => {
+      const n = 6, sp = w * 0.11;
+      const x0 = (w - (n - 1) * sp) / 2;
+      for (let i = 0; i < n; i++) {
+        c.fillStyle = i === 3 ? "#f87171" : ["#22d3ee", "#f472b6", "#fbbf24", "#34d399", "#a78bfa", "#fb923c"][i];
+        c.beginPath(); c.arc(x0 + i * sp, h * 0.45, 13, 0, TAU); c.fill();
+        if (i === 3) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.arc(x0 + i * sp, h * 0.45, 13, 0, TAU); c.stroke(); }
+      }
+    },
+  },
+  {
+    id: "digit", cat: "base", grade: "一年级", emoji: "🥢", title: "数位与 11-20",
+    desc: "10 个一是 1 个十。17 = 1 个十 + 7 个一，个位十位从此不搞混，满十还能进一。",
+    tags: ["数位", "一年级"],
+    thumb: (c, w, h, t) => {
+      const y = h * 0.55;
+      c.strokeStyle = "rgba(251,191,36,0.9)"; c.lineWidth = 3;
+      for (let i = 0; i < 10; i++) { const x = w * 0.12 + (i % 5) * 9 + 4, yy = y - Math.floor(i / 5) * 14; c.beginPath(); c.moveTo(x, yy + 12); c.lineTo(x, yy); c.stroke(); }
+      c.fillStyle = "rgba(248,113,113,0.8)";
+      c.fillRect(w * 0.1, y + 14, 54, 7);
+      c.strokeStyle = "rgba(34,211,238,0.9)"; c.lineWidth = 3;
+      for (let i = 0; i < 3; i++) { const x = w * 0.6 + i * 12; c.beginPath(); c.moveTo(x, y + 12); c.lineTo(x, y); c.stroke(); }
+    },
+  },
+  {
+    id: "compare", cat: "base", grade: "一年级", emoji: "⚖️", title: "数的大小比较",
+    desc: "开口朝大数、尖角对小数；多一些、少一些、多得多、少得多，差距看得见。",
+    tags: ["比较", "一年级"],
+    thumb: (c, w, h, t) => {
+      const dots = (n, x0, color) => { for (let i = 0; i < n; i++) { c.fillStyle = color; c.beginPath(); c.arc(x0 + (i % 3) * 24, h * 0.4 + Math.floor(i / 3) * 24, 9, 0, TAU); c.fill(); } };
+      dots(5, w * 0.12, "rgba(108,140,255,0.85)");
+      dots(3, w * 0.55, "rgba(244,114,182,0.85)");
+      c.fillStyle = "#fbbf24";
+      c.font = "800 26px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(">", w * 0.46, h * 0.45);
+    },
+  },
+  {
+    id: "addsub", cat: "base", grade: "一年级", emoji: "➕", title: "加减法含义",
+    desc: "合起来用加、去掉用减。大括号问号在下求总数、在旁求部分，一图四式全看懂。",
+    tags: ["加减法", "一年级"],
+    thumb: (c, w, h, t) => {
+      const cy = h * 0.4;
+      for (let i = 0; i < 3; i++) { c.fillStyle = "rgba(108,140,255,0.85)"; c.beginPath(); c.arc(w * 0.16 + i * 28, cy, 11, 0, TAU); c.fill(); }
+      for (let i = 0; i < 4; i++) { c.fillStyle = "rgba(244,114,182,0.85)"; c.beginPath(); c.arc(w * 0.52 + i * 28, cy, 11, 0, TAU); c.fill(); }
+      c.strokeStyle = "rgba(251,191,36,0.9)"; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(w * 0.12, cy + 30); c.quadraticCurveTo(w * 0.45, cy + 46, w * 0.85, cy + 30); c.stroke();
+      c.fillStyle = "#fbbf24"; c.font = "700 18px sans-serif"; c.textAlign = "center";
+      c.fillText("?", w * 0.5, cy + 52);
+    },
+  },
+  {
+    id: "make10", cat: "base", grade: "一年级", emoji: "🔟", title: "凑十法",
+    desc: "拆小数、凑大数、凑成十再加剩下的——8+5 三步变 10+3，进位加法不再难。",
+    tags: ["凑十", "一年级"],
+    thumb: (c, w, h, t) => {
+      const cell = Math.min(w * 0.07, h * 0.12);
+      c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 1.5;
+      c.strokeRect(w * 0.14, h * 0.25, cell * 5, cell * 2);
+      for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(w * 0.14 + i * cell, h * 0.25); c.lineTo(w * 0.14 + i * cell, h * 0.25 + cell * 2); c.stroke(); }
+      for (let i = 0; i < 8; i++) { c.fillStyle = "rgba(108,140,255,0.9)"; c.beginPath(); c.arc(w * 0.14 + (i % 5) * cell + cell / 2, h * 0.25 + Math.floor(i / 5) * cell + cell / 2, cell * 0.3, 0, TAU); c.fill(); }
+      c.fillStyle = "rgba(244,114,182,0.9)";
+      for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(w * 0.6 + i * 22, h * 0.7, cell * 0.26, 0, TAU); c.fill(); }
+    },
+  },
+  {
+    id: "shapes3d", cat: "base", grade: "一年级", emoji: "🧊", title: "认识立体图形",
+    desc: "正方体、长方体、圆柱、球——它们是“体”不是“面”。数方块时，藏起来的别漏数！",
+    tags: ["立体", "一年级"],
+    thumb: (c, w, h, t) => {
+      const s = Math.min(w * 0.07, h * 0.14);
+      const cx = w * 0.5, cy = h * 0.55;
+      // 简单方块堆
+      const cube = (i, j, z) => {
+        const x = cx + (i - j) * s * 0.87, y = cy + (i + j) * s * 0.5 - z * s;
+        c.fillStyle = "#8fb8ff";
+        c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * 0.87, y - s * 0.5); c.lineTo(x, y); c.lineTo(x - s * 0.87, y - s * 0.5); c.closePath(); c.fill();
+        c.fillStyle = "#5d83d6";
+        c.beginPath(); c.moveTo(x - s * 0.87, y - s * 0.5); c.lineTo(x, y); c.lineTo(x, y + s); c.lineTo(x - s * 0.87, y - s * 0.5 + s); c.closePath(); c.fill();
+        c.fillStyle = "#3f5fb8";
+        c.beginPath(); c.moveTo(x + s * 0.87, y - s * 0.5); c.lineTo(x, y); c.lineTo(x, y + s); c.lineTo(x + s * 0.87, y - s * 0.5 + s); c.closePath(); c.fill();
+      };
+      cube(0, 0, 1); cube(1, 0, 1); cube(0, 1, 1); cube(1, 1, 1); cube(0, 0, 2);
+    },
+  },
+  {
+    id: "shapes2d", cat: "base", grade: "一年级", emoji: "🔷", title: "认识平面图形",
+    desc: "长方形、正方形、三角形、圆、平行四边形——斜着放、转个身，你还认识它吗？",
+    tags: ["平面", "一年级"],
+    thumb: (c, w, h, t) => {
+      c.save(); c.translate(w * 0.4, h * 0.5); c.rotate(0.55);
+      c.fillStyle = "rgba(34,211,238,0.7)"; c.fillRect(-w * 0.13, -h * 0.09, w * 0.26, h * 0.18);
+      c.restore();
+      c.fillStyle = "rgba(251,191,36,0.8)";
+      c.beginPath(); c.arc(w * 0.72, h * 0.5, w * 0.09, 0, TAU); c.fill();
+      c.fillStyle = "rgba(244,114,182,0.8)";
+      c.beginPath(); c.moveTo(w * 0.3, h * 0.16); c.lineTo(w * 0.42, h * 0.16); c.lineTo(w * 0.36, h * 0.3); c.closePath(); c.fill();
+    },
+  },
+  {
+    id: "pos", cat: "base", grade: "一年级", emoji: "🧭", title: "位置与左右",
+    desc: "上、下、前、后、左、右——找好参照物再说方向。面对面的两个人，左右是相反的！",
+    tags: ["位置", "一年级"],
+    thumb: (c, w, h, t) => {
+      c.font = "26px serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("🐱", w * 0.5, h * 0.5);
+      c.fillText("🐦", w * 0.5, h * 0.22);
+      c.fillText("🐟", w * 0.5, h * 0.8);
+      c.fillText("🌳", w * 0.18, h * 0.5);
+      c.fillText("🏠", w * 0.82, h * 0.5);
+    },
+  },
+  {
+    id: "clock", cat: "base", grade: "一年级", emoji: "🕐", title: "认识钟表",
+    desc: "长针是分针、短针是时针。分针指 12 是整时；快到几时和刚过几时，别搞混。",
+    tags: ["钟表", "一年级"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.32;
+      c.strokeStyle = "rgba(255,255,255,0.7)"; c.lineWidth = 2;
+      c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
+      const ang = (t * 0.7) % TAU;
+      c.strokeStyle = "#fbbf24"; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang - Math.PI / 2) * R * 0.5, cy + Math.sin(ang - Math.PI / 2) * R * 0.5); c.stroke();
+      c.strokeStyle = "#22d3ee"; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang * 12 - Math.PI / 2) * R * 0.8, cy + Math.sin(ang * 12 - Math.PI / 2) * R * 0.8); c.stroke();
+    },
+  },
+  {
+    id: "pattern", cat: "base", grade: "一年级", emoji: "🔁", title: "找规律",
+    desc: "图形循环、数字规律——找到循环单元，下一个是什么立刻知道。",
+    tags: ["规律", "一年级"],
+    thumb: (c, w, h, t) => {
+      const y = h * 0.5, sp = w * 0.14;
+      const x0 = (w - 4 * sp) / 2;
+      const kinds = ["circle", "triangle", "square", "circle"];
+      const colors = ["#22d3ee", "#f472b6", "#fbbf24", "#22d3ee"];
+      kinds.forEach((k, i) => {
+        c.fillStyle = colors[i];
+        c.beginPath();
+        if (k === "circle") c.arc(x0 + i * sp, y, 14, 0, TAU);
+        else if (k === "triangle") { c.moveTo(x0 + i * sp, y - 14); c.lineTo(x0 + i * sp + 12, y + 10); c.lineTo(x0 + i * sp - 12, y + 10); c.closePath(); }
+        else c.rect(x0 + i * sp - 12, y - 12, 24, 24);
+        c.fill();
+      });
+      c.fillStyle = "#fff"; c.font = "800 22px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("?", x0 + 4 * sp + 24, y);
+    },
+  },
+  {
+    id: "thinking", cat: "base", grade: "一年级", emoji: "🧠", title: "思维拓展",
+    desc: "排队要数自己、移多补少移一半、符号能当数字、年龄差永不变——奥数入门四模型。",
+    tags: ["奥数", "一年级"],
+    thumb: (c, w, h, t) => {
+      const y = h * 0.4, sp = w * 0.09;
+      const x0 = (w - 7 * sp) / 2;
+      for (let i = 0; i < 8; i++) {
+        c.fillStyle = i === 3 ? "#f87171" : "rgba(108,140,255,0.8)";
+        c.beginPath(); c.arc(x0 + i * sp, y, 10, 0, TAU); c.fill();
+      }
+      c.fillStyle = "#fbbf24"; c.font = "700 15px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("3+4+1=8", w / 2, h * 0.75);
+    },
+  },
+  {
     id: "fraction", cat: "base", grade: "三年级", emoji: "🍕", title: "分数入门",
     desc: "把披萨平均切成几份、取走几份——分母、分子从此不再抽象，分数的大小一看便知。",
     tags: ["分数", "小学"],
@@ -554,7 +738,7 @@ const COURSES = [
 
 /* ---------------- 卡片渲染 ---------------- */
 const grid = document.getElementById("courseGrid");
-const GRADE_ORDER = ["三年级", "四年级", "五年级", "六年级", "初中"];
+const GRADE_ORDER = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级", "初中"];
 
 function cardHTML(c) {
   const catMap = { math: ["math", "数学"], phy: ["phy", "物理"], base: ["base", "基础数学"] };

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="一年级思维拓展：排队问题、移多补少、等量替换、年龄问题——不超前学，只把课内概念想深一层。" />
+  <title>思维拓展 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🧠 思维拓展（奥数入门）</h1>
+      <p class="lede">不超前学二年级的内容，只是把一年级的概念想深一层：排队要数自己、移多补少移一半、符号能当数字、年龄差永不变。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>四个思维模型</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🧍</span>排队问题</h4><p>“前面+后面+自己”，小心 +1 / −1 陷阱。</p></div>
+        <div class="info-item"><h4><span class="ico">🍬</span>移多补少</h4><p>把多出的部分分<strong>一半</strong>给对方，不是全给。</p></div>
+        <div class="info-item"><h4><span class="ico">🔣</span>等量替换</h4><p>图形可以当数字用，初步感受等式的力量。</p></div>
+        <div class="info-item"><h4><span class="ico">🎂</span>年龄问题</h4><p>年龄差永远不变——不用算两年后的年龄！</p></div>
+      </div>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>选一个专题，先自己想，再点答案。</li>
+        <li>答错了别急，看提示里的“为什么这么想”。</li>
+      </ul>
+
+      <div class="tip">
+        奥数不是偏题怪题，而是把课内概念吃透：每一题都回到“加法的意义、减法的意义、数位、比较”这些一年级知识点上。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="pattern.html">← 上一课：找规律</a>
+      <a class="nav-btn" href="fraction.html">下一课：三年级 · 分数入门 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const TOPICS = {
+      queue: {
+        name: "排队问题", icon: "🧍",
+        list: [
+          {
+            q: "小明前面有 3 人，后面有 4 人，队伍一共几人？", opts: [7, 8, 6, 9], ans: 1,
+            note: "3 + 4 + 1（小明自己）= 8，别忘了数自己！",
+            draw: (c, x, y) => {
+              const n = 8, sp = 30;
+              const x0 = x - ((n - 1) * sp) / 2;
+              for (let i = 0; i < n; i++) {
+                c.fillStyle = i === 3 ? "#f87171" : "rgba(108,140,255,0.8)";
+                c.beginPath(); c.arc(x0 + i * sp, y, 12, 0, TAU); c.fill();
+              }
+              c.fillStyle = "#fff"; c.font = "11px sans-serif"; c.textAlign = "center";
+              c.fillText("小明", x0 + 3 * sp, y - 22);
+            },
+          },
+          {
+            q: "从左数小明排第 4，从右数排第 3，一共几人？", opts: [7, 6, 5, 8], ans: 1,
+            note: "4 + 3 − 1 = 6（小明被数了两次，要减 1）",
+            draw: (c, x, y) => {
+              const n = 6, sp = 34;
+              const x0 = x - ((n - 1) * sp) / 2;
+              for (let i = 0; i < n; i++) {
+                c.fillStyle = i === 3 ? "#f87171" : "rgba(108,140,255,0.8)";
+                c.beginPath(); c.arc(x0 + i * sp, y, 12, 0, TAU); c.fill();
+              }
+              c.fillStyle = "#f87171"; c.font = "12px sans-serif"; c.textAlign = "center";
+              c.fillText("左→4", x0 + 3 * sp - 60, y + 30);
+              c.fillText("←右3", x0 + 3 * sp + 60, y + 30);
+            },
+          },
+          {
+            q: "队伍一共 9 人，小红排第 4，她后面有几人？", opts: [4, 5, 6, 3], ans: 1,
+            note: "9 − 4 = 5（后面的人数 = 总数 − 小红的位置）",
+            draw: (c, x, y) => {
+              const n = 9, sp = 28;
+              const x0 = x - ((n - 1) * sp) / 2;
+              for (let i = 0; i < n; i++) {
+                c.fillStyle = i === 3 ? "#f87171" : "rgba(108,140,255,0.8)";
+                c.beginPath(); c.arc(x0 + i * sp, y, 12, 0, TAU); c.fill();
+              }
+              c.fillStyle = "#fff"; c.font = "11px sans-serif"; c.textAlign = "center";
+              c.fillText("小红", x0 + 3 * sp, y - 22);
+            },
+          },
+        ],
+      },
+      balance: {
+        name: "移多补少", icon: "🍬",
+        list: [
+          {
+            q: "左边 5 颗糖，右边 3 颗糖，拿几颗两边一样多？", opts: [2, 1, 3, 4], ans: 1,
+            note: "多出 5−3=2 颗，移一半（1 颗）过去——不是 2 颗全移！",
+            draw: (c, x, y) => {
+              const dots = (n, x0, color) => { for (let i = 0; i < n; i++) { c.fillStyle = color; c.beginPath(); c.arc(x0 + i * 22, y, 8, 0, TAU); c.fill(); } };
+              dots(5, x - 70, "#22d3ee");
+              dots(3, x + 30, "#f472b6");
+              c.fillStyle = "#fff"; c.font = "12px sans-serif"; c.textAlign = "center";
+              c.fillText("5", x - 70 + 44, y - 20);
+              c.fillText("3", x + 30 + 22, y - 20);
+            },
+          },
+          {
+            q: "左边 7 颗，右边 3 颗，拿几颗两边一样多？", opts: [4, 3, 2, 5], ans: 2,
+            note: "多出 4 颗，移 4÷2 = 2 颗",
+            draw: (c, x, y) => {
+              const dots = (n, x0, color) => { for (let i = 0; i < n; i++) { c.fillStyle = color; c.beginPath(); c.arc(x0 + i * 22, y, 8, 0, TAU); c.fill(); } };
+              dots(7, x - 85, "#22d3ee");
+              dots(3, x + 40, "#f472b6");
+              c.fillStyle = "#fff"; c.font = "12px sans-serif"; c.textAlign = "center";
+              c.fillText("7", x - 85 + 66, y - 20);
+              c.fillText("3", x + 40 + 22, y - 20);
+            },
+          },
+          {
+            q: "左边 8 颗，右边 4 颗，拿几颗两边一样多？", opts: [4, 3, 2, 1], ans: 2,
+            note: "多出 4 颗，移 2 颗",
+            draw: (c, x, y) => {
+              const dots = (n, x0, color) => { for (let i = 0; i < n; i++) { c.fillStyle = color; c.beginPath(); c.arc(x0 + i * 22, y, 8, 0, TAU); c.fill(); } };
+              dots(8, x - 92, "#22d3ee");
+              dots(4, x + 40, "#f472b6");
+              c.fillStyle = "#fff"; c.font = "12px sans-serif"; c.textAlign = "center";
+              c.fillText("8", x - 92 + 77, y - 20);
+              c.fillText("4", x + 40 + 33, y - 20);
+            },
+          },
+        ],
+      },
+      replace: {
+        name: "等量替换", icon: "🔣",
+        list: [
+          {
+            q: "△ + ○ = 5，△ = 2，那么 ○ = ？", opts: [2, 3, 5, 7], ans: 1,
+            note: "把 △ 换成 2：2 + ○ = 5，○ = 5 − 2 = 3",
+            draw: (c, x, y) => {
+              c.fillStyle = "#22d3ee";
+              c.beginPath(); c.moveTo(x - 70, y - 14); c.lineTo(x - 62, y + 10); c.lineTo(x - 78, y + 10); c.closePath(); c.fill();
+              c.fillStyle = "#f472b6";
+              c.beginPath(); c.arc(x - 38, y, 12, 0, TAU); c.fill();
+              c.fillStyle = "#fff"; c.font = "800 16px sans-serif"; c.textAlign = "center";
+              c.fillText("= 5", x, y + 6);
+              c.fillStyle = "#22d3ee";
+              c.beginPath(); c.moveTo(x + 45, y - 14); c.lineTo(x + 53, y + 10); c.lineTo(x + 37, y + 10); c.closePath(); c.fill();
+              c.fillStyle = "#fff"; c.font = "13px sans-serif";
+              c.fillText("= 2", x + 45, y + 26);
+            },
+          },
+          {
+            q: "▲ + ▲ = 8，一个 ▲ = ？", opts: [2, 3, 4, 8], ans: 2,
+            note: "两个一样的加起来是 8，一个就是 8 ÷ 2 = 4",
+            draw: (c, x, y) => {
+              const tri = (px) => {
+                c.fillStyle = "#fbbf24";
+                c.beginPath(); c.moveTo(px, y - 16); c.lineTo(px + 14, y + 12); c.lineTo(px - 14, y + 12); c.closePath(); c.fill();
+              };
+              tri(x - 30); tri(x + 16);
+              c.fillStyle = "#fff"; c.font = "800 16px sans-serif"; c.textAlign = "center";
+              c.fillText("= 8", x + 60, y + 6);
+            },
+          },
+          {
+            q: "◇ + ◇ + ◇ = 9，一个 ◇ = ？", opts: [3, 4, 2, 9], ans: 0,
+            note: "三个一样的分 9，一个就是 9 ÷ 3 = 3",
+            draw: (c, x, y) => {
+              const dia = (px) => {
+                c.fillStyle = "#34d399";
+                c.beginPath(); c.moveTo(px, y - 14); c.lineTo(px + 12, y); c.lineTo(px, y + 14); c.lineTo(px - 12, y); c.closePath(); c.fill();
+              };
+              dia(x - 55); dia(x - 20); dia(x + 15);
+              c.fillStyle = "#fff"; c.font = "800 16px sans-serif"; c.textAlign = "center";
+              c.fillText("= 9", x + 65, y + 6);
+            },
+          },
+        ],
+      },
+      age: {
+        name: "年龄问题", icon: "🎂",
+        list: [
+          {
+            q: "姐姐 5 岁，弟弟 3 岁，两年后两人相差几岁？", opts: [4, 2, 3, 1], ans: 1,
+            note: "年龄差永远不变：5 − 3 = 2（两年后还是 2）",
+            draw: (c, x, y) => {
+              const person = (px, label) => {
+                c.fillStyle = "#f9d9b0";
+                c.beginPath(); c.arc(px, y, 16, 0, TAU); c.fill();
+                c.fillStyle = "#6c8cff"; c.fillRect(px - 10, y + 14, 20, 16);
+                c.fillStyle = "#fff"; c.font = "12px sans-serif"; c.textAlign = "center";
+                c.fillText(label, px, y + 40);
+              };
+              person(x - 55, "姐姐 5");
+              person(x + 55, "弟弟 3");
+            },
+          },
+          {
+            q: "爸爸 36 岁，小明 8 岁，5 年后相差几岁？", opts: [33, 28, 31, 29], ans: 1,
+            note: "36 − 8 = 28，不管过几年，差都是 28",
+            draw: (c, x, y) => {
+              const person = (px, label, big) => {
+                c.fillStyle = "#f9d9b0";
+                c.beginPath(); c.arc(px, y, big ? 20 : 15, 0, TAU); c.fill();
+                c.fillStyle = "#6c8cff"; c.fillRect(px - (big ? 12 : 9), y + 16, big ? 24 : 18, 14);
+                c.fillStyle = "#fff"; c.font = "12px sans-serif"; c.textAlign = "center";
+                c.fillText(label, px, y + 42);
+              };
+              person(x - 60, "爸爸 36", true);
+              person(x + 60, "小明 8", false);
+            },
+          },
+          {
+            q: "哥哥 10 岁，弟弟 6 岁，去年两人相差几岁？", opts: [4, 3, 5, 2], ans: 0,
+            note: "去年哥哥 9 岁、弟弟 5 岁，还是相差 4 岁——永远不变",
+            draw: (c, x, y) => {
+              const person = (px, label) => {
+                c.fillStyle = "#f9d9b0";
+                c.beginPath(); c.arc(px, y, 16, 0, TAU); c.fill();
+                c.fillStyle = "#6c8cff"; c.fillRect(px - 10, y + 14, 20, 16);
+                c.fillStyle = "#fff"; c.font = "12px sans-serif"; c.textAlign = "center";
+                c.fillText(label, px, y + 40);
+              };
+              person(x - 55, "哥哥 10");
+              person(x + 55, "弟弟 6");
+            },
+          },
+        ],
+      },
+    };
+
+    class ThinkingScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.topic = "queue";
+        this.qi = 0;
+        this.answered = null;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        Object.entries(TOPICS).forEach(([key, t]) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (key === this.topic ? " active" : "");
+          b.textContent = `${t.icon} ${t.name}`;
+          b.addEventListener("click", () => {
+            this.topic = key;
+            this.qi = 0;
+            this.answered = null;
+            g.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+          });
+          g.append(b);
+        });
+
+        const ansGroup = document.createElement("div");
+        ansGroup.className = "filter-group";
+        const btns = [];
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.addEventListener("click", () => { this.answered = i; btns.forEach(x => x.classList.toggle("active", x === b)); });
+          ansGroup.append(b);
+          btns.push(b);
+        }
+        const nextBtn = makeBtn("下一题 →", () => {
+          const list = TOPICS[this.topic].list;
+          this.qi = (this.qi + 1) % list.length;
+          this.answered = null;
+          btns.forEach(x => x.classList.remove("active"));
+        }, {});
+        box.append(g, makeSep(), ansGroup, nextBtn);
+        this.ansBtns = btns;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const t = TOPICS[this.topic];
+        const q = t.list[this.qi];
+        q.draw(ctx, w * 0.5, h * 0.4);
+
+        // 题目
+        drawPill(ctx, w / 2, h * 0.68, q.q, { size: 15, bg: "rgba(10,14,28,0.78)" });
+        this.ansBtns.forEach((b, i) => { b.textContent = q.opts[i]; });
+        if (this.answered !== null) {
+          const ok = this.answered === q.ans;
+          drawPill(ctx, w / 2, h * 0.82, ok ? `✓ 对！${q.note}` : `✗ ${q.note}`, { size: 13, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.78)" });
+        }
+        drawTag(ctx, 8, 10, `${t.icon} ${t.name}：先想清思路，再动笔算`, "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new ThinkingScene("scene");
+  </script>
+</body>
+</html>

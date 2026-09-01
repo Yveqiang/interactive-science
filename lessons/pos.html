@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="位置与左右：上下前后左右，对面的人左右是相反的！" />
+  <title>位置与左右 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🧭 位置与左右</h1>
+      <p class="lede">上、下、前、后、左、右——描述位置先要找好“观察者”。尤其是左右：面对面的两个人，左右是相反的！</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>位置的描述要有参照</h2>
+      <p>
+        说“小鸟在小猫的上面”，这里的参照是<strong>小猫</strong>。同一句话，换个参照物就可能是另一个意思。
+      </p>
+
+      <h2>左右：最大的坑——对面的人</h2>
+      <p>
+        你和对面的人握手，你们伸出的手在对方看来方向正好相反。
+        <strong>观察者视角</strong>和<strong>对面人物自己的视角</strong>，左右是镜像的。
+        做题时先问一句：“以谁的左右为准？”
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>「位置」模式：以小猫为中心，说说小鸟、小鱼、树、房子各在哪个方向。</li>
+        <li>「左右」模式：A 和 B 面对面，试着判断“从 B 的视角看，A 的右手在哪边”。</li>
+      </ul>
+
+      <div class="tip">
+        拔高：一排小朋友，从左数第 3 个是小明，从右数小明排第 5，一共几人？3+5−1=7 人（小明被数了两次）。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="shapes2d.html">← 上一课：认识平面图形</a>
+      <a class="nav-btn" href="clock.html">下一课：认识钟表 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const POS_Q = [
+      { q: "小鸟在小猫的哪边？", ans: "上面", note: "小鸟在天空中，猫在草地上" },
+      { q: "小鱼在小猫的哪边？", ans: "下面", note: "鱼在水里" },
+      { q: "树在小猫的哪边？", ans: "左边", note: "以小猫为参照" },
+      { q: "房子在小猫的哪边？", ans: "右边", note: "以小猫为参照" },
+    ];
+    const LR_Q = [
+      { q: "B 的右手在屏幕的哪一边？", ans: "屏幕左边", note: "B 面向你，他的右手在你看来在左边——左右是反的！" },
+      { q: "A 的右手在屏幕的哪一边？", ans: "屏幕右边", note: "A 的右手在他自己看来在右边，和屏幕一致" },
+      { q: "从 B 自己的角度看，他的右手在哪边？", ans: "B 的右边", note: "B 自己的右边（虽然你看他在左边）" },
+    ];
+
+    class PosScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.mode = "pos";
+        this.qi = 0;
+        this.answered = null;
+        this.bindTap();
+        this.initControls();
+      }
+
+      bindTap() {
+        this.canvas.addEventListener("click", (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left, y = e.clientY - rect.top;
+          if (this.mode === "pos" && y > this.h * 0.6) {
+            // 四个方向按钮区
+            const opts = ["上面", "下面", "左边", "右边"];
+            const pos = [[this.w * 0.5, this.h * 0.68], [this.w * 0.5, this.h * 0.9], [this.w * 0.2, this.h * 0.79], [this.w * 0.8, this.h * 0.79]];
+            for (let i = 0; i < 4; i++) {
+              if (Math.hypot(x - pos[i][0], y - pos[i][1]) < 30) { this.answer(i); break; }
+            }
+          }
+        });
+      }
+
+      answer(i) {
+        const opts = this.mode === "pos" ? ["上面", "下面", "左边", "右边"] : ["屏幕左边", "屏幕右边", "B 的右边", "B 的左边"];
+        this.answered = opts[i];
+        this.picked = i;
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mP = document.createElement("button"); mP.className = "filter-btn active"; mP.textContent = "位置（上下前后）";
+        const mL = document.createElement("button"); mL.className = "filter-btn"; mL.textContent = "左右（对面视角）";
+        const setMode = (m) => {
+          this.mode = m;
+          mP.classList.toggle("active", m === "pos");
+          mL.classList.toggle("active", m === "lr");
+          this.answered = null;
+        };
+        mP.addEventListener("click", () => setMode("pos"));
+        mL.addEventListener("click", () => setMode("lr"));
+        modeGroup.append(mP, mL);
+
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        const optLabels = ["①", "②", "③", "④"];
+        const btns = optLabels.map((lab, i) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.textContent = lab;
+          b.addEventListener("click", () => this.answer(i));
+          g.append(b);
+          return b;
+        });
+        const nextBtn = makeBtn("下一题 →", () => {
+          const list = this.mode === "pos" ? POS_Q : LR_Q;
+          this.qi = (this.qi + 1) % list.length;
+          this.answered = null;
+        }, {});
+        box.append(modeGroup, makeSep(), g, nextBtn);
+        this.optBtns = btns;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        this.mode === "pos" ? this.drawPos(ctx, w, h) : this.drawLR(ctx, w, h);
+      }
+
+      drawPos(ctx, w, h) {
+        const cx = w * 0.5, cy = h * 0.42;
+        // 场景
+        const emoji = (x, y, t, size = 30) => { ctx.font = `${size}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); };
+        emoji(cx, cy, "🐱", 44);
+        emoji(cx, cy - 90, "🐦", 34);
+        emoji(cx, cy + 95, "🐟", 34);
+        emoji(cx - 150, cy, "🌳", 44);
+        emoji(cx + 150, cy, "🏠", 44);
+        // 方向标签
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.font = "12px sans-serif";
+        ["上", "下", "左", "右"].forEach((t, i) => {
+          const pos = [[cx, cy - 60], [cx, cy + 65], [cx - 130, cy], [cx + 130, cy]];
+          ctx.textAlign = "center";
+          ctx.fillText(t, pos[i][0], pos[i][1]);
+        });
+
+        // 题目 + 答案按钮（画布上的四个圆按钮）
+        const q = POS_Q[this.qi];
+        drawPill(ctx, w / 2, h * 0.62, q.q, { size: 16, bg: "rgba(10,14,28,0.78)" });
+        const opts = ["上面", "下面", "左边", "右边"];
+        const pos = [[w * 0.5, h * 0.72], [w * 0.5, h * 0.9], [w * 0.22, h * 0.81], [w * 0.78, h * 0.81]];
+        opts.forEach((t, i) => {
+          ctx.fillStyle = this.answered === t ? "rgba(251,191,36,0.9)" : "rgba(255,255,255,0.1)";
+          ctx.beginPath(); ctx.arc(pos[i][0], pos[i][1], 26, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.5)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = "#fff";
+          ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(t, pos[i][0], pos[i][1] + 1);
+        });
+        if (this.answered) {
+          const ok = this.answered === q.ans;
+          drawPill(ctx, w / 2, h * 0.55, ok ? `✓ 对！${q.note}` : `✗ 再想想——${q.note}`, { size: 12.5, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.75)" });
+        }
+        drawTag(ctx, 8, 10, "描述位置要有参照物", "rgba(108,140,255,0.85)");
+      }
+
+      drawLR(ctx, w, h) {
+        const y = h * 0.42;
+        const ax = w * 0.38, bx = w * 0.62;
+        // 两个人（A 面向右，B 面向左，面对面）
+        const person = (x, look) => {
+          ctx.fillStyle = "#f9d9b0";
+          ctx.beginPath(); ctx.arc(x, y - 30, 26, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#6c8cff";
+          ctx.fillRect(x - 16, y, 32, 34);
+          ctx.fillStyle = "#222";
+          ctx.beginPath(); ctx.arc(x + look * 8, y - 34, 4, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(x, y - 30, 26, 0, TAU); ctx.stroke();
+        };
+        person(ax, 1);
+        person(bx, -1);
+
+        // 手（黄点）：A 面向右 → 屏幕右侧是 A 的右手；B 面向左 → 屏幕左侧是 B 的右手
+        const handDot = (x, y, label, highlight) => {
+          ctx.fillStyle = highlight ? "#fbbf24" : "rgba(251,191,36,0.55)";
+          ctx.beginPath(); ctx.arc(x, y + 16, 9, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "700 12px " + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(label, x, y + 16 + 24);
+        };
+        handDot(ax - 26, y + 16, "A 左手", false);
+        handDot(ax + 26, y + 16, "A 右手", this.qi === 1);
+        handDot(bx - 26, y + 16, "B 右手", this.qi === 0);
+        handDot(bx + 26, y + 16, "B 左手", false);
+
+        // 题目 + 选项
+        const q = LR_Q[this.qi];
+        drawPill(ctx, w / 2, h * 0.72, q.q, { size: 14.5, bg: "rgba(10,14,28,0.78)" });
+        const opts = ["屏幕左边", "屏幕右边", "B 的右边", "B 的左边"];
+        this.optBtns.forEach((b, i) => { b.textContent = opts[i]; });
+        if (this.answered) {
+          const ok = this.answered === q.ans;
+          drawPill(ctx, w / 2, h * 0.88, ok ? `✓ 对！${q.note}` : `✗ ${q.note}`, { size: 12.5, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.75)" });
+        }
+        drawTag(ctx, 8, 10, "对面的人，左右是相反的！", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new PosScene("scene");
+  </script>
+</body>
+</html>

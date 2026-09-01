@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="基数与序数：几个 vs 第几个，排队问题的 +1 / -1 陷阱。" />
+  <title>基数与序数 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🐰 基数与序数</h1>
+      <p class="lede">基数问“<strong>有几个</strong>”，序数问“<strong>第几个</strong>”。一字之差，一个是总数，一个是位置。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>两个词的区别</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🔢</span>基数</h4><p>“有几个”——表示物体的<strong>总数量</strong>，如“6 只小动物”。</p></div>
+        <div class="info-item"><h4><span class="ico">📍</span>序数</h4><p>“第几个”——表示物体的<strong>排列位置</strong>，如“第 4 个”。</p></div>
+      </div>
+
+      <h2>排队问题的两个陷阱</h2>
+      <ul>
+        <li><strong>+1 陷阱</strong>：小明前面 3 人、后面 4 人，总人数 = 3 + 4 + <strong>1（小明自己）</strong> = 8。</li>
+        <li><strong>−1 陷阱</strong>：从左数第 4、从右数第 3，总人数 = 4 + 3 − <strong>1（小明被数了两次）</strong> = 6。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>左边：<strong>点一点小动物</strong>，看它排第几、一共有几个。</li>
+        <li>右边：做排队题，先自己算，再点答案核对。</li>
+      </ul>
+
+      <div class="tip">
+        快速检查法：答案必须符合“总数 ≥ 序数”。比如共 8 人，第 5 个后面一定是 3 人（8−5），而不是 5−3。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="count.html">← 上一课：10 以内数数</a>
+      <a class="nav-btn" href="digit.html">下一课：数位与 11-20 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const QUEUE = [
+      { text: "小红排第 5，她前面有几人？", n: 8, pos: 5, ans: 4, opts: [3, 4, 5, 8], eq: "5 − 1 = 4（前面不算小红自己）" },
+      { text: "队伍一共 8 人，小红排第 5，她后面有几人？", n: 8, pos: 5, ans: 3, opts: [2, 3, 4, 5], eq: "8 − 5 = 3" },
+      { text: "小明前面有 3 人，后面有 4 人，一共几人？", n: 8, pos: 4, ans: 8, opts: [7, 8, 6, 9], eq: "3 + 4 + 1 = 8（别忘了小明自己！）" },
+      { text: "从左数小红排第 4，从右数排第 3，一共几人？", n: 6, pos: 4, ans: 6, opts: [7, 6, 5, 8], eq: "4 + 3 − 1 = 6（小红被数了两次）" },
+    ];
+
+    class OrdinalScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.N = 6;            // 左边小动物数量
+        this.selected = -1;    // 点选的第几个
+        this.qi = 0;           // 排队题索引
+        this.answered = null;  // 排队题作答
+        this.bindTap();
+        this.initControls();
+      }
+
+      bindTap() {
+        this.canvas.addEventListener("click", (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left, y = e.clientY - rect.top;
+          if (y < this.h * 0.55) {
+            // 小动物区域
+            const cx = this.w * 0.24, cy = this.h * 0.32;
+            const spacing = 48;
+            const startX = cx - ((this.N - 1) * spacing) / 2;
+            for (let i = 0; i < this.N; i++) {
+              const ax = startX + i * spacing;
+              if (Math.hypot(x - ax, y - cy) < 24) { this.selected = i; this.answered = null; break; }
+            }
+          }
+        });
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+
+        // 排队题答案按钮
+        const ansGroup = document.createElement("div");
+        ansGroup.className = "filter-group";
+        const btns = [];
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.addEventListener("click", () => {
+            this.answered = Number(b.dataset.v);
+            btns.forEach(x => x.classList.toggle("active", x === b));
+          });
+          ansGroup.append(b);
+          btns.push(b);
+        }
+        const nextBtn = makeBtn("下一题 →", () => {
+          this.qi = (this.qi + 1) % QUEUE.length;
+          this.answered = null;
+          btns.forEach(x => x.classList.remove("active"));
+        }, {});
+        box.append(ansGroup, nextBtn);
+        this.ansBtns = btns;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        /* ---- 左边：点选第几个 ---- */
+        const cx = w * 0.24, cy = h * 0.32;
+        const spacing = 48;
+        const startX = cx - ((this.N - 1) * spacing) / 2;
+        const colors = ["#22d3ee", "#f472b6", "#fbbf24", "#34d399", "#a78bfa", "#fb923c"];
+        for (let i = 0; i < this.N; i++) {
+          const ax = startX + i * spacing;
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.globalAlpha = this.selected === i ? 1 : 0.7;
+          ctx.beginPath(); ctx.arc(ax, cy, 19, 0, TAU); ctx.fill();
+          ctx.globalAlpha = 1;
+          if (this.selected === i) {
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(ax, cy, 19, 0, TAU); ctx.stroke();
+            drawPill(ctx, ax, cy - 36, `第 ${i + 1} 个`, { size: 13, color: "#fff", bg: "rgba(10,14,28,0.8)" });
+          }
+          ctx.fillStyle = "#fff";
+          ctx.font = "11px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "top";
+          ctx.fillText(i + 1, ax, cy + 24);
+        }
+        drawPill(ctx, cx, cy + 52, `点一点：这一排一共有 ${this.N} 个（基数）`, { size: 12.5, color: "#9aa4c0" });
+        drawTag(ctx, 8, 10, "基数：有几个 · 序数：第几个", "rgba(251,191,36,0.85)");
+
+        /* ---- 右边：排队问题 ---- */
+        const q = QUEUE[this.qi];
+        const qx = w * 0.62, qy = h * 0.2;
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.font = "700 15px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(q.text, qx, qy);
+
+        // 队伍
+        const py = h * 0.55;
+        const spacing2 = Math.min(40, (w * 0.6) / q.n);
+        const px0 = qx - ((q.n - 1) * spacing2) / 2;
+        for (let i = 0; i < q.n; i++) {
+          const x = px0 + i * spacing2;
+          const isRed = i === q.pos - 1;
+          ctx.fillStyle = isRed ? "#f87171" : "rgba(108,140,255,0.75)";
+          ctx.beginPath(); ctx.arc(x, py, 16, 0, TAU); ctx.fill();
+          ctx.strokeStyle = isRed ? "#fff" : "rgba(255,255,255,0.3)";
+          ctx.lineWidth = isRed ? 2.5 : 1;
+          ctx.stroke();
+          if (isRed) {
+            drawPill(ctx, x, py - 32, "小红", { size: 11.5, color: "#f87171", bg: "rgba(10,14,28,0.8)" });
+          }
+        }
+        drawPill(ctx, qx, py + 40, `共 ${q.n} 人`, { size: 12, color: "#9aa4c0" });
+
+        // 答案按钮文字
+        const qo = q.opts;
+        this.ansBtns.forEach((b, i) => {
+          b.textContent = qo[i] + "";
+          b.dataset.v = qo[i];
+        });
+
+        // 作答反馈
+        if (this.answered !== null) {
+          const ok = this.answered === q.ans;
+          drawPill(ctx, qx, h * 0.78, ok ? `✓ 对！${q.eq}` : `✗ 再想想，${q.eq}`, { size: 13.5, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.8)" });
+        }
+      }
+    }
+
+    const anim = new OrdinalScene("scene");
+  </script>
+</body>
+</html>

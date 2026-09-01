@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="10 以内数的认识：数数、一一对应、0 的两个含义。" />
+  <title>10 以内数数 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🍎 10 以内数数</h1>
+      <p class="lede">数数要按顺序，一个对应一个，不重复、不漏数。认识 0 的两个身份：一个都没有，和尺子上的起点。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>怎么数才不出错？</h2>
+      <ul>
+        <li><strong>按顺序</strong>：1、2、3、4……一个接一个，不跳号。</li>
+        <li><strong>不重复、不漏数</strong>：数过的做个标记，数到最后一个，那个数就是总数。</li>
+        <li><strong>一一对应</strong>：一个苹果对一个五角星，谁多谁少立刻看出来。</li>
+      </ul>
+
+      <h2>0 有两个身份</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🈳</span>一个也没有</h4><p>盘子里一个苹果都没有，就用 0 表示。</p></div>
+        <div class="info-item"><h4><span class="ico">📏</span>起点</h4><p>尺子上的 0 是测量的起点，从 0 开始量。</p></div>
+      </div>
+
+      <h2>拔高想一想</h2>
+      <p>
+        同样多的苹果，摆得疏一点或密一点，数量变了吗？——<strong>没变</strong>！
+        数量只跟“有几个”有关，和大小、长短、疏密、摆放方式都无关。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把数量调到 0：苹果消失了，看看“0”怎么说。</li>
+        <li>点「正着数 / 倒着数」：练一练倒着数、跳着数。</li>
+        <li>看下面的尺子：0 在最左边，是起点。</li>
+      </ul>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="../index.html">← 返回课程列表</a>
+      <a class="nav-btn" href="ordinal.html">下一课：基数与序数 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class CountScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.n = 7;
+        this.countT = 0;     // 数数动画 0..1
+        this.counting = false;
+        this.direction = 1;  // 1 正着数 / -1 倒着数
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("▶ 正着数", () => {
+          this.direction = 1;
+          this.countT = 0;
+          this.counting = true;
+          playBtn.textContent = "数数中…";
+        }, { primary: true });
+        const revBtn = makeBtn("▶ 倒着数", () => {
+          this.direction = -1;
+          this.countT = 0;
+          this.counting = true;
+        }, { title: "从最后一个往回数" });
+
+        const n = makeSlider({ id: "sl-n", label: "数量", min: 0, max: 10, step: 1, value: this.n, onInput: v => { this.n = v; this.counting = false; } });
+
+        box.append(playBtn, revBtn, makeSep(), n.row);
+      }
+
+      update(dt) {
+        if (this.counting) {
+          this.countT += dt * 0.7;
+          if (this.countT >= 1) { this.countT = 1; this.counting = false; }
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const n = this.n;
+        const ease = this.countT * this.countT * (3 - 2 * this.countT);
+        const countNow = Math.round(ease * n);
+
+        /* ---- 苹果行 ---- */
+        const ay = h * 0.3;
+        const startX = (w - (Math.max(n, 1) - 1) * 46) / 2;
+        for (let i = 0; i < n; i++) {
+          const x = startX + i * 46;
+          const counted = i < countNow;
+          ctx.fillStyle = counted ? "rgba(251,191,36,0.95)" : "rgba(255,255,255,0.14)";
+          ctx.beginPath(); ctx.arc(x, ay, 17, 0, TAU); ctx.fill();
+          ctx.strokeStyle = counted ? "#f59e0b" : "rgba(255,255,255,0.3)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          if (counted) {
+            ctx.fillStyle = "#fff";
+            ctx.font = "700 14px sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(i + 1, x, ay + 1);
+          }
+        }
+        if (n === 0) {
+          drawPill(ctx, w * 0.3, ay, "一个都没有 → 0", { size: 15, color: "#f87171" });
+        }
+        drawPill(ctx, w * 0.68, ay, n === 0 ? "0：一个也没有" : `一共 ${n} 个`, { size: 15, color: "#fbbf24", bg: "rgba(10,14,28,0.72)" });
+
+        /* ---- 尺子（0 是起点） ---- */
+        const ry = h * 0.62;
+        const rx0 = w * 0.12, rx1 = w * 0.88;
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(rx0, ry); ctx.lineTo(rx1, ry); ctx.stroke();
+        ctx.font = "11px sans-serif";
+        for (let v = 0; v <= 10; v++) {
+          const x = rx0 + (v / 10) * (rx1 - rx0);
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x, ry - 8); ctx.lineTo(x, ry + 8); ctx.stroke();
+          ctx.fillStyle = v === n ? "#fbbf24" : "rgba(255,255,255,0.55)";
+          ctx.textAlign = "center"; ctx.textBaseline = "top";
+          ctx.fillText(v, x, ry + 12);
+        }
+        // 高亮当前数量
+        ctx.fillStyle = "rgba(251,191,36,0.15)";
+        ctx.fillRect(rx0, ry - 14, (n / 10) * (rx1 - rx0), 28);
+        drawPill(ctx, w * 0.5, ry + 40, "0 是尺子的起点，从 0 开始量", { size: 12.5, color: "#9aa4c0" });
+
+        /* ---- 一一对应 ---- */
+        const py = h * 0.85;
+        const m = Math.min(n, 8);
+        const px0 = (w - (m - 1) * 26) / 2;
+        for (let i = 0; i < m; i++) {
+          const x = px0 + i * 26;
+          ctx.strokeStyle = "rgba(34,211,238,0.5)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(x, py - 16); ctx.lineTo(x, py + 16); ctx.stroke();
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath(); ctx.arc(x, py - 28, 8, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath(); ctx.arc(x, py + 28, 8, 0, TAU); ctx.fill();
+        }
+        drawPill(ctx, w * 0.5, py + 52, "一一对应：一个苹果对一个五角星", { size: 12.5, color: "#9aa4c0" });
+
+        drawTag(ctx, 8, 10, "数数：按顺序 · 不重复 · 不漏数", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new CountScene("scene");
+  </script>
+</body>
+</html>

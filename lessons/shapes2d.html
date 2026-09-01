@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="认识平面图形：长方形、正方形、三角形、圆、平行四边形，斜着放还认识吗？" />
+  <title>认识平面图形 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔷</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🔷 认识平面图形</h1>
+      <p class="lede">平面图形没有厚度，是从立体物体上“描”下来的一个面。斜着放、转个身，它还叫原来的名字吗？</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>五种平面图形</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">⬜</span>正方形</h4><p>4 条边一样长，4 个直角。</p></div>
+        <div class="info-item"><h4><span class="ico">▭</span>长方形</h4><p>对边一样长，4 个直角。</p></div>
+        <div class="info-item"><h4><span class="ico">△</span>三角形</h4><p>3 条直边，封闭图形，3 个角。</p></div>
+        <div class="info-item"><h4><span class="ico">○</span>圆</h4><p>没有角，边上每一点到中心一样远。</p></div>
+        <div class="info-item"><h4><span class="ico">▱</span>平行四边形</h4><p>对边一样长，两组对边平行，边是斜的。</p></div>
+      </div>
+
+      <h2>高频误区</h2>
+      <ul>
+        <li>❌ 只认“横平竖直”的标准图形：斜着放的长方形、平行四边形就不认识了。</li>
+        <li>❌ 把<strong>椭圆</strong>当成圆：圆上每一点到中心距离都相等，椭圆不满足。</li>
+        <li>❌ 不封闭的、弯边的图形也叫三角形：三角形必须<strong>封闭 + 3 条直边</strong>。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>「变式挑战」：判断斜着、转着、变形的图形——靠定义，不靠“眼熟”。</li>
+        <li>「图形计数」：从小到大有序地数，别漏别重复。</li>
+      </ul>
+
+      <div class="tip">
+        数图形口诀：先数最小的，再数两个拼的、三个拼的……从小到大数，才不会乱。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="shapes3d.html">← 上一课：认识立体图形</a>
+      <a class="nav-btn" href="pos.html">下一课：位置与左右 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    /* 变式题：draw(ctx,cx,cy,s) 画图 */
+    const QUIZ = [
+      {
+        prompt: "这是什么图形？", opts: ["长方形", "正方形", "平行四边形", "三角形"], ans: 0,
+        draw: (c, x, y, s) => { c.fillStyle = "rgba(34,211,238,0.7)"; c.fillRect(x - s * 1.4, y - s * 0.8, s * 2.8, s * 1.6); },
+        note: "4 个直角、对边相等 → 长方形",
+      },
+      {
+        prompt: "转了个方向，这是什么？", opts: ["梯形", "长方形", "平行四边形", "圆"], ans: 1,
+        draw: (c, x, y, s) => {
+          c.save(); c.translate(x, y); c.rotate(0.6);
+          c.fillStyle = "rgba(34,211,238,0.7)"; c.fillRect(-s * 1.4, -s * 0.8, s * 2.8, s * 1.6);
+          c.restore();
+        },
+        note: "斜着放也是长方形！判定看角和边，不看摆放姿势",
+      },
+      {
+        prompt: "这是什么图形？", opts: ["长方形", "平行四边形", "梯形", "正方形"], ans: 1,
+        draw: (c, x, y, s) => {
+          c.beginPath();
+          c.moveTo(x - s * 1.4, y + s * 0.8);
+          c.lineTo(x + s * 1.1, y + s * 0.8);
+          c.lineTo(x + s * 1.5, y - s * 0.8);
+          c.lineTo(x - s * 0.8, y - s * 0.8);
+          c.closePath();
+          c.fillStyle = "rgba(108,140,255,0.7)"; c.fill();
+        },
+        note: "两组对边分别平行 → 平行四边形（边是斜的没关系）",
+      },
+      {
+        prompt: "这个是圆吗？", opts: ["圆", "椭圆（不是圆）", "长方形", "三角形"], ans: 1,
+        draw: (c, x, y, s) => {
+          c.fillStyle = "rgba(251,191,36,0.7)";
+          c.beginPath(); c.ellipse(x, y, s * 1.5, s * 1.0, 0, 0, TAU); c.fill();
+        },
+        note: "椭圆不是圆！圆上每一点到中心距离都相等",
+      },
+      {
+        prompt: "这个是三角形吗？", opts: ["三角形", "不是三角形", "正方形", "圆"], ans: 1,
+        draw: (c, x, y, s) => {
+          c.strokeStyle = "rgba(244,114,182,0.95)";
+          c.lineWidth = 4;
+          c.beginPath();
+          c.moveTo(x - s, y + s * 0.8);
+          c.lineTo(x + s, y + s * 0.8);
+          c.lineTo(x + s * 0.2, y - s * 0.9);
+          c.stroke(); // 缺一条边，没封闭！
+        },
+        note: "没封口就不是三角形！必须 3 条直边首尾相连",
+      },
+      {
+        prompt: "这个转了一圈，是什么？", opts: ["圆", "三角形", "正方形", "都不是"], ans: 1,
+        draw: (c, x, y, s) => {
+          c.beginPath();
+          c.moveTo(x, y - s * 1.1);
+          c.lineTo(x + s * 1.2, y + s * 0.8);
+          c.lineTo(x - s * 1.2, y + s * 0.8);
+          c.closePath();
+          c.fillStyle = "rgba(52,211,153,0.75)"; c.fill();
+        },
+        note: "三角形转个方向还是三角形",
+      },
+    ];
+
+    /* 计数题 */
+    const COUNTS = [
+      {
+        prompt: "一共有几个三角形？", opts: [2, 3, 4, 1], ans: 1,
+        draw: (c, x, y, s) => {
+          c.strokeStyle = "#fff"; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(x, y - s); c.lineTo(x - s, y + s * 0.9); c.lineTo(x + s, y + s * 0.9); c.closePath(); c.stroke();
+          c.beginPath(); c.moveTo(x, y - s); c.lineTo(x, y + s * 0.9); c.stroke();
+        },
+        note: "2 个小三角形 + 1 个大三角形 = 3",
+      },
+      {
+        prompt: "一共有几个长方形？", opts: [4, 5, 6, 3], ans: 1,
+        draw: (c, x, y, s) => {
+          c.strokeStyle = "#fff"; c.lineWidth = 3;
+          c.strokeRect(x - s, y - s, s * 2, s * 2);
+          c.beginPath(); c.moveTo(x, y - s); c.lineTo(x, y + s); c.stroke();
+          c.beginPath(); c.moveTo(x - s, y); c.lineTo(x + s, y); c.stroke();
+        },
+        note: "4 个小长方形 + 1 个大的 = 5",
+      },
+      {
+        prompt: "一共有几个三角形？", opts: [4, 5, 6, 7], ans: 2,
+        draw: (c, x, y, s) => {
+          c.strokeStyle = "#fff"; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(x, y - s); c.lineTo(x - s, y + s * 0.9); c.lineTo(x + s, y + s * 0.9); c.closePath(); c.stroke();
+          c.beginPath(); c.moveTo(x, y - s); c.lineTo(x - s * 0.5, y + s * 0.9); c.stroke();
+          c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * 0.5, y + s * 0.9); c.stroke();
+        },
+        note: "3 小 + 2 中 + 1 大 = 6",
+      },
+    ];
+
+    class Shapes2DScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.mode = "quiz";
+        this.qi = 0;
+        this.ci = 0;
+        this.answered = null;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mQ = document.createElement("button"); mQ.className = "filter-btn active"; mQ.textContent = "变式挑战";
+        const mC = document.createElement("button"); mC.className = "filter-btn"; mC.textContent = "图形计数";
+        const setMode = (m) => {
+          this.mode = m;
+          mQ.classList.toggle("active", m === "quiz");
+          mC.classList.toggle("active", m === "count");
+          this.answered = null;
+        };
+        mQ.addEventListener("click", () => setMode("quiz"));
+        mC.addEventListener("click", () => setMode("count"));
+        modeGroup.append(mQ, mC);
+
+        const ansGroup = document.createElement("div");
+        ansGroup.className = "filter-group";
+        const btns = [];
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.addEventListener("click", () => { this.answered = i; btns.forEach(x => x.classList.toggle("active", x === b)); });
+          ansGroup.append(b);
+          btns.push(b);
+        }
+        const nextBtn = makeBtn("下一题 →", () => {
+          if (this.mode === "quiz") this.qi = (this.qi + 1) % QUIZ.length;
+          else this.ci = (this.ci + 1) % COUNTS.length;
+          this.answered = null;
+          btns.forEach(x => x.classList.remove("active"));
+        }, {});
+        box.append(modeGroup, makeSep(), ansGroup, nextBtn);
+        this.ansBtns = btns;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        const cx = w * 0.42, cy = h * 0.45;
+        const s = Math.min(w * 0.11, h * 0.22);
+
+        if (this.mode === "quiz") {
+          const q = QUIZ[this.qi];
+          q.draw(ctx, cx, cy, s);
+          this.ansBtns.forEach((b, i) => { b.textContent = q.opts[i]; });
+          drawPill(ctx, w * 0.42, h * 0.88, q.prompt, { size: 16, bg: "rgba(10,14,28,0.75)" });
+          if (this.answered !== null) {
+            const ok = this.answered === q.ans;
+            drawPill(ctx, w * 0.42, h * 0.14, ok ? `✓ 对！${q.note}` : `✗ 再想想——${q.note}`, { size: 13, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.75)" });
+          }
+          drawTag(ctx, 8, 10, "变式挑战：斜着、转着、变着花样，还是它！", "rgba(251,191,36,0.85)");
+        } else {
+          const q = COUNTS[this.ci];
+          q.draw(ctx, cx, cy, s);
+          this.ansBtns.forEach((b, i) => { b.textContent = q.opts[i]; });
+          drawPill(ctx, w * 0.42, h * 0.88, q.prompt, { size: 16, bg: "rgba(10,14,28,0.75)" });
+          if (this.answered !== null) {
+            const ok = this.answered === q.ans;
+            drawPill(ctx, w * 0.42, h * 0.14, ok ? `✓ 对！${q.note}` : `✗ 从小到大再数数——${q.note}`, { size: 13, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.75)" });
+          }
+          drawTag(ctx, 8, 10, "图形计数：先数小的，再数大的", "rgba(108,140,255,0.85)");
+        }
+      }
+    }
+
+    const anim = new Shapes2DScene("scene");
+  </script>
+</body>
+</html>

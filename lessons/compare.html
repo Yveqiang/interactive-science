@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="数的大小比较：＞＜＝ 怎么记？多一些、少一些、多得多怎么说？" />
+  <title>数的大小比较 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>⚖️ 数的大小比较</h1>
+      <p class="lede">开口朝大数，尖角对小数。比完大小还要会“描述差距”：多一些、少一些、多得多、少得多。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>记符号的口诀</h2>
+      <span class="formula"><span class="hl">＞ ＜</span> 开口（大嘴）永远朝大数，尖角永远对小数</span>
+      <p>一样多就用 =。比如 7 ＞ 3（开口朝 7），3 ＜ 7（尖角对 3）。</p>
+
+      <h2>描述差距</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">📊</span>多一些 / 少一些</h4><p>两个数差距<strong>很小</strong>，比如 8 和 10。</p></div>
+        <div class="info-item"><h4><span class="ico">🚀</span>多得多 / 少得多</h4><p>两个数差距<strong>很大</strong>，比如 2 和 10。</p></div>
+        <div class="info-item"><h4><span class="ico">🤝</span>差不多</h4><p>差 1 或相等，比如 5 和 6。</p></div>
+      </div>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>调整两堆的数量，看中间出现 ＞、＜ 还是 =。</li>
+        <li>看一一对应的连线：多出来的（红色圈）就是“多几个”。</li>
+        <li>试着把差距调大调小，体会“一些”和“得多”的区别。</li>
+      </ul>
+
+      <div class="tip">
+        想一想：比 12 大、比 18 小的数有 13、14、15、16、17，一共 <strong>5 个</strong>（18−12−1）。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="digit.html">← 上一课：数位与 11-20</a>
+      <a class="nav-btn" href="addsub.html">下一课：加减法含义 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class CompareScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.a = 7;
+        this.b = 4;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const a = makeSlider({ id: "sl-a", label: "左边", min: 0, max: 10, step: 1, value: this.a, onInput: v => { this.a = v; } });
+        const b = makeSlider({ id: "sl-b", label: "右边", min: 0, max: 10, step: 1, value: this.b, onInput: v => { this.b = v; } });
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        [[10, 2], [8, 10], [5, 6], [7, 7], [9, 1]].forEach(([x, y]) => {
+          const btn = document.createElement("button");
+          btn.className = "filter-btn";
+          btn.textContent = `${x} 和 ${y}`;
+          btn.addEventListener("click", () => { this.a = x; this.b = y; a.set(x); b.set(y); });
+          g.append(btn);
+        });
+        box.append(a.row, b.row, makeSep(), g);
+      }
+
+      describe(a, b) {
+        if (a === b) return ["一样多 =", "#9aa4c0"];
+        const diff = Math.abs(a - b);
+        const big = Math.max(a, b);
+        const more = a > b;
+        if (diff <= 1) return [more ? "多一些" : "少一些", "#22d3ee"];
+        if (diff <= big * 0.35) return [more ? "多一些" : "少一些", "#22d3ee"];
+        return [more ? "多得多" : "少得多", "#f472b6"];
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const a = this.a, b = this.b;
+        const pair = Math.min(a, b);
+
+        // 左边（蓝）右边（粉）
+        const drawGroup = (count, x, color, offset) => {
+          for (let i = 0; i < count; i++) {
+            const col = i % 5, row = Math.floor(i / 5);
+            const px = x + col * 34, py = h * 0.42 + row * 34;
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(px, py, 13, 0, TAU); ctx.fill();
+          }
+        };
+        drawGroup(a, w * 0.14, "rgba(108,140,255,0.85)", 0);
+        drawGroup(b, w * 0.62, "rgba(244,114,182,0.85)", 1);
+
+        // 一一对应连线
+        ctx.strokeStyle = "rgba(255,255,255,0.3)";
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < pair; i++) {
+          const col = i % 5, row = Math.floor(i / 5);
+          const x1 = w * 0.14 + col * 34, y1 = h * 0.42 + row * 34;
+          const x2 = w * 0.62 + col * 34, y2 = h * 0.42 + row * 34;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+
+        // 多出来的部分用红圈标出
+        if (a !== b) {
+          const extra = Math.abs(a - b);
+          const more = a > b;
+          const x0 = more ? w * 0.14 : w * 0.62;
+          const color = more ? "rgba(108,140,255,0.85)" : "rgba(244,114,182,0.85)";
+          for (let i = pair; i < pair + extra; i++) {
+            const col = i % 5, row = Math.floor(i / 5);
+            const px = x0 + col * 34, py = h * 0.42 + row * 34;
+            ctx.strokeStyle = "#f87171";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(px, py, 15, 0, TAU); ctx.stroke();
+          }
+        }
+
+        // 中间符号
+        const sym = a > b ? ">" : a < b ? "<" : "=";
+        drawPill(ctx, w * 0.44, h * 0.3, `${a} ${sym} ${b}`, { size: 26, color: "#fbbf24", bg: "rgba(10,14,28,0.78)" });
+
+        // 描述
+        const [desc, color] = this.describe(a, b);
+        drawPill(ctx, w * 0.44, h * 0.52, desc, { size: 16, color, bg: "rgba(10,14,28,0.7)" });
+
+        // 数量标签
+        ctx.fillStyle = "#93c5fd";
+        ctx.font = "700 15px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText(`${a} 个`, w * 0.14 + 60, h * 0.42 + Math.ceil(a / 5) * 34 + 6);
+        ctx.fillStyle = "#f9a8d4";
+        ctx.fillText(`${b} 个`, w * 0.62 + 60, h * 0.42 + Math.ceil(b / 5) * 34 + 6);
+
+        drawTag(ctx, 8, 10, "开口朝大数，尖角对小数", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new CompareScene("scene");
+  </script>
+</body>
+</html>

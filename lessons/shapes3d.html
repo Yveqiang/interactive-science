@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="认识立体图形：正方体、长方体、圆柱、球，以及数小正方体（隐藏方块）。" />
+  <title>认识立体图形 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🧊 认识立体图形</h1>
+      <p class="lede">正方体、长方体、圆柱、球——它们是“体”，不是“面”。还要练一练数方块：藏在下面的方块最容易数漏！</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>四种立体图形</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">⬜</span>正方体</h4><p>6 个面，全都是<strong>一样大的正方形</strong>，如骰子。</p></div>
+        <div class="info-item"><h4><span class="ico">📦</span>长方体</h4><p>6 个面大多是长方形，最多有 2 个正方形面，如牙膏盒。</p></div>
+        <div class="info-item"><h4><span class="ico">🥫</span>圆柱</h4><p>上下 2 个相同的圆面 + 侧面曲面，只能沿一个方向滚动，如易拉罐。</p></div>
+        <div class="info-item"><h4><span class="ico">⚽</span>球</h4><p>全部是曲面，任意方向都能滚，如皮球。</p></div>
+      </div>
+
+      <h2>致命误区</h2>
+      <ul>
+        <li>❌ 球 = 圆形？正方体 = 正方形？—— 圆是<strong>面</strong>，球是<strong>体</strong>，不是一回事。</li>
+        <li>❌ 有正方形面的长方体就是正方体 —— 正方体要求 <strong>6 个面全是正方形</strong>。</li>
+        <li>❌ 圆柱斜着放、长方体倒着放就不认识 —— 名字由形状决定，和摆放姿势无关。</li>
+      </ul>
+
+      <h2>数方块（隐藏的别漏！）</h2>
+      <p>
+        数堆积的小正方体时，只能看到上面和前面，<strong>藏在里面的、被压住的方块看不见</strong>，
+        一定要一层一层、一排一排地数，别只数看得见的。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>点四个图形，看看各自的面和滚动特点；给圆柱、球来个“滚动表演”。</li>
+        <li>切到「数方块」：先自己数，再选答案；数错了点「拆开看」找找漏在哪。</li>
+      </ul>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="make10.html">← 上一课：凑十法</a>
+      <a class="nav-btn" href="shapes2d.html">下一课：认识平面图形 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const SHAPES = [
+      { name: "正方体", fact: "6 个面全是正方形，像骰子", color: "#22d3ee" },
+      { name: "长方体", fact: "6 个面大多是长方形，像牙膏盒", color: "#6c8cff" },
+      { name: "圆柱", fact: "2 个圆面 + 曲面，只能一个方向滚", color: "#fbbf24" },
+      { name: "球", fact: "全是曲面，怎么放都能滚", color: "#f472b6" },
+    ];
+
+    const STACKS = [
+      { cubes: [[0,0,1],[1,0,1],[2,0,1],[0,1,1],[1,1,1],[2,1,1],[1,0,2],[1,1,2],[1,0,3]], ans: 9, opts: [8, 9, 10, 7] },
+      { cubes: [[0,0,1],[1,0,1],[2,0,1],[0,1,1],[1,1,1],[2,1,1],[0,2,1],[1,2,1],[2,2,1],[0,0,2],[1,0,2],[0,1,2],[1,1,2],[0,0,3]], ans: 14, opts: [12, 13, 14, 15] },
+      { cubes: [[0,0,1],[0,0,2],[1,0,2],[0,0,3],[1,0,3],[2,0,3]], ans: 6, opts: [5, 6, 7, 4] },
+      { cubes: [[0,0,1],[1,0,1],[0,1,1],[1,1,1],[0,0,2]], ans: 5, opts: [4, 5, 6, 7] },
+    ];
+
+    class Shapes3DScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.mode = "view";    // view | stack
+        this.sel = 0;
+        this.rollT = 0;
+        this.si = 0;
+        this.answered = null;
+        this.reveal = false;
+        this.bindTap();
+        this.initControls();
+      }
+
+      bindTap() {
+        this.canvas.addEventListener("click", (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left, y = e.clientY - rect.top;
+          if (this.mode !== "view") return;
+          if (y < this.h * 0.4) {
+            const cxs = [this.w * 0.15, this.w * 0.42, this.w * 0.68, this.w * 0.9];
+            for (let i = 0; i < 4; i++) {
+              if (Math.abs(x - cxs[i]) < 70 && Math.abs(y - this.h * 0.22) < 60) { this.sel = i; this.rollT = 0; break; }
+            }
+          }
+        });
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mView = document.createElement("button"); mView.className = "filter-btn active"; mView.textContent = "认识图形";
+        const mStack = document.createElement("button"); mStack.className = "filter-btn"; mStack.textContent = "数方块";
+        const setMode = (m) => {
+          this.mode = m;
+          mView.classList.toggle("active", m === "view");
+          mStack.classList.toggle("active", m === "stack");
+          if (m === "stack") { this.si = 0; this.answered = null; this.reveal = false; }
+        };
+        mView.addEventListener("click", () => setMode("view"));
+        mStack.addEventListener("click", () => setMode("stack"));
+        modeGroup.append(mView, mStack);
+
+        const rollBtn = makeBtn("🏃 滚动演示", () => { this.rollT = 0.001; }, { primary: true });
+        const revealBtn = makeBtn("👀 拆开看", () => { this.reveal = !this.reveal; }, { title: "把方块分层拆开" });
+        const nextBtn = makeBtn("下一题 →", () => { this.si = (this.si + 1) % STACKS.length; this.answered = null; this.reveal = false; }, {});
+
+        // 答案选项（数方块）
+        const ansGroup = document.createElement("div");
+        ansGroup.className = "filter-group";
+        const btns = [];
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.addEventListener("click", () => { this.answered = Number(b.dataset.v); btns.forEach(x => x.classList.toggle("active", x === b)); });
+          ansGroup.append(b);
+          btns.push(b);
+        }
+        this.ansBtns = btns;
+
+        box.append(modeGroup, makeSep(), rollBtn, revealBtn, nextBtn, ansGroup);
+      }
+
+      update(dt) {
+        if (this.rollT > 0 && this.rollT < 1) this.rollT = Math.min(1, this.rollT + dt * 0.6);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        this.mode === "view" ? this.drawView(ctx, w, h) : this.drawStack(ctx, w, h);
+      }
+
+      /* ---- 认识图形 ---- */
+      drawView(ctx, w, h) {
+        const cxs = [w * 0.15, w * 0.42, w * 0.68, w * 0.9];
+        const cy = h * 0.24;
+        const s = Math.min(w * 0.07, h * 0.11);
+        SHAPES.forEach((sh, i) => {
+          const cx = cxs[i];
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.globalAlpha = this.sel === i ? 1 : 0.75;
+          if (i === 0) this.drawCube(ctx, s, s, s, "#22d3ee");
+          else if (i === 1) this.drawCube(ctx, s * 1.3, s * 0.8, s * 0.9, "#6c8cff");
+          else if (i === 2) this.drawCylinder(ctx, s * 0.7, s * 1.4, "#fbbf24");
+          else this.drawBall(ctx, s * 0.85, "#f472b6");
+          ctx.restore();
+          ctx.fillStyle = "#fff";
+          ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(sh.name, cx, cy + s + 24);
+        });
+
+        // 选中的图形信息 + 滚动演示
+        const sh = SHAPES[this.sel];
+        drawPill(ctx, w / 2, h * 0.56, `${sh.name}：${sh.fact}`, { size: 14, bg: "rgba(10,14,28,0.75)" });
+
+        // 滚动动画（圆柱/球）
+        if ((this.sel === 2 || this.sel === 3) && this.rollT > 0) {
+          const t = this.rollT;
+          const x = w * 0.3 + t * w * 0.4;
+          const y = h * 0.78;
+          ctx.save();
+          ctx.translate(x, y);
+          if (this.sel === 2) {
+            ctx.rotate(t * TAU * 2);
+            this.drawCylinder(ctx, 16, 34, "#fbbf24");
+          } else {
+            ctx.fillStyle = "#f472b6";
+            ctx.beginPath(); ctx.arc(0, -20, 18, 0, TAU); ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.5)";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, -20, 18, -t * TAU * 3, -t * TAU * 3 + 1.5); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.strokeStyle = "rgba(255,255,255,0.3)";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(w * 0.24, h * 0.78); ctx.lineTo(w * 0.76, h * 0.78); ctx.stroke();
+        }
+        drawTag(ctx, 8, 10, "它们是“体”不是“面”，点一点看特点", "rgba(108,140,255,0.85)");
+      }
+
+      drawCube(ctx, l, wd, hh, color) {
+        // 简单等轴盒子：前/顶/右三个面
+        const dx = wd * 0.45, dy = wd * 0.32;
+        // 顶面
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(-l / 2, -hh);
+        ctx.lineTo(-l / 2 + dx, -hh - dy);
+        ctx.lineTo(l / 2 + dx, -hh - dy);
+        ctx.lineTo(l / 2, -hh);
+        ctx.closePath(); ctx.fill();
+        // 右面
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(l / 2, -hh);
+        ctx.lineTo(l / 2 + dx, -hh - dy);
+        ctx.lineTo(l / 2 + dx, -dy);
+        ctx.lineTo(l / 2, 0);
+        ctx.closePath(); ctx.fill();
+        // 前面
+        ctx.globalAlpha = 0.95;
+        ctx.fillRect(-l / 2, -hh, l, hh);
+        ctx.globalAlpha = 1;
+        // 轮廓
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(-l / 2, -hh, l, hh);
+      }
+
+      drawCylinder(ctx, r, hh, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.3, 0, 0, TAU); ctx.fill();
+        ctx.fillRect(-r, -hh, 2 * r, hh);
+        ctx.beginPath(); ctx.ellipse(0, -hh, r, r * 0.3, 0, 0, TAU); ctx.fill();
+      }
+
+      drawBall(ctx, r, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.25)";
+        ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.3, r * 0.45, 0, TAU); ctx.fill();
+      }
+
+      /* ---- 数方块 ---- */
+      drawStack(ctx, w, h) {
+        const cfg = STACKS[this.si];
+        const s = Math.min(w * 0.04, h * 0.07);
+        const ox = w * 0.42, oy = h * 0.78;
+        const cubes = [...cfg.cubes].sort((a, b) => (a[2] - b[2]) || ((a[0] + a[1]) - (b[0] + b[1])));
+
+        for (const c of cubes) {
+          const [i, j, z] = c;
+          const cx = ox + (i - j) * s * 0.87;
+          const cy = oy + (i + j) * s * 0.5 - z * s;
+          this.isoCube(ctx, cx, cy, s, this.reveal ? 0.25 : 1, z);
+        }
+        drawPill(ctx, w * 0.42, h * 0.1, `数一数：一共有几个小正方体？（包括看不见的）`, { size: 13.5, bg: "rgba(10,14,28,0.7)" });
+
+        // 答案选项
+        cfg.opts.forEach((v, i) => { this.ansBtns[i].textContent = v + ""; this.ansBtns[i].dataset.v = v; });
+        if (this.answered !== null) {
+          const ok = this.answered === cfg.ans;
+          const tip = ok ? "✓ 对！一层一层数，不重不漏" : `✗ 再数数看（答案 ${cfg.ans}）`;
+          drawPill(ctx, w * 0.42, h * 0.16, tip, { size: 13, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.75)" });
+        }
+        if (this.reveal) {
+          drawPill(ctx, w * 0.42, h * 0.22, "半透明 = 藏在里面的（分层数：数字是第几层）", { size: 12, color: "#9aa4c0" });
+        }
+        drawTag(ctx, 8, 10, "数方块：别漏掉看不见的！", "rgba(251,191,36,0.85)");
+      }
+
+      isoCube(ctx, cx, cy, s, alpha, z) {
+        ctx.globalAlpha = alpha;
+        const dx = s * 0.87, dy = s * 0.5;
+        // 顶面
+        ctx.fillStyle = "#8fb8ff";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - s);
+        ctx.lineTo(cx + dx, cy - dy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx - dx, cy - dy);
+        ctx.closePath(); ctx.fill();
+        // 左面
+        ctx.fillStyle = "#5d83d6";
+        ctx.beginPath();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, cy + s);
+        ctx.lineTo(cx - dx, cy - dy + s);
+        ctx.closePath(); ctx.fill();
+        // 右面
+        ctx.fillStyle = "#3f5fb8";
+        ctx.beginPath();
+        ctx.moveTo(cx + dx, cy - dy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, cy + s);
+        ctx.lineTo(cx + dx, cy - dy + s);
+        ctx.closePath(); ctx.fill();
+        if (this.reveal) {
+          ctx.fillStyle = "#fff";
+          ctx.font = "700 11px sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(z, cx, cy);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    const anim = new Shapes3DScene("scene");
+  </script>
+</body>
+</html>

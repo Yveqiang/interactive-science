@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="加减法含义：合起来用加、去掉用减，大括号模型看清总数与部分。" />
+  <title>加减法含义 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>➕</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>➕ 加减法含义</h1>
+      <p class="lede">加法是“合起来求一共”，减法是“去掉求剩下”。先看懂图在问什么，再决定用加还是减。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>两句话记住加减</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">➕</span>加法</h4><p>把<strong>两部分合在一起</strong>，求总数。关键词：一共、合起来。</p></div>
+        <div class="info-item"><h4><span class="ico">➖</span>减法</h4><p>从<strong>总数里去掉一部分</strong>求剩下；或知道总数和一部分，求另一部分。</p></div>
+      </div>
+
+      <h2>大括号：看问号的位置</h2>
+      <ul>
+        <li><strong>问号在下</strong>（大括号下面）：求总数 → <strong>用加法</strong>。</li>
+        <li><strong>问号在左 / 右</strong>（遮住一部分）：求部分 → <strong>用减法</strong>（总数 − 已知部分）。</li>
+        <li><strong>划掉、虚线框</strong>：代表“去掉”，用减法。</li>
+      </ul>
+
+      <h2>一图四式</h2>
+      <p>
+        一幅图可以写出 4 个算式：两个加法（a+b、b+a）+ 两个减法（总数−a、总数−b）。
+        理解了“总数 = 部分 + 部分”，四个式子一口气写出来。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>把 <strong>问号位置</strong> 在下/左/右切换，观察算式跟着变加变减。</li>
+        <li>切到「划掉」模式：虚线框圈住要拿走的，用减法。</li>
+        <li>数一数一图四式：图里有 3+4、4+3、7−3、7−4。</li>
+      </ul>
+
+      <div class="tip">
+        拔高思考：左边 5 颗糖、右边 3 颗糖，拿几颗两边一样多？不是 5−3=2，而是把多出的 2 颗的<strong>一半</strong>（1 颗）移过去。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="compare.html">← 上一课：数的大小比较</a>
+      <a class="nav-btn" href="make10.html">下一课：凑十法 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class AddSubScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.a = 3; this.b = 4;
+        this.q = "total";   // total | left | right
+        this.mode = "brace"; // brace | cross
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const qGroup = document.createElement("div");
+        qGroup.className = "filter-group";
+        const mkQ = (label, val) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (val === this.q ? " active" : "");
+          b.textContent = label;
+          b.addEventListener("click", () => { this.q = val; qGroup.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); });
+          return b;
+        };
+        qGroup.append(mkQ("问号在下（求总数）", "total"), mkQ("问号在左", "left"), mkQ("问号在右", "right"));
+
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mB = document.createElement("button"); mB.className = "filter-btn active"; mB.textContent = "大括号";
+        const mC = document.createElement("button"); mC.className = "filter-btn"; mC.textContent = "划掉";
+        mB.addEventListener("click", () => { this.mode = "brace"; mB.classList.add("active"); mC.classList.remove("active"); });
+        mC.addEventListener("click", () => { this.mode = "cross"; mC.classList.add("active"); mB.classList.remove("active"); });
+        modeGroup.append(mB, mC);
+
+        const a = makeSlider({ id: "sl-a", label: "左边部分", min: 1, max: 5, step: 1, value: this.a, onInput: v => { this.a = v; } });
+        const b = makeSlider({ id: "sl-b", label: "右边部分", min: 1, max: 5, step: 1, value: this.b, onInput: v => { this.b = v; } });
+
+        box.append(qGroup, makeSep(), modeGroup, makeSep(), a.row, b.row);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        this.mode === "brace" ? this.drawBrace(ctx, w, h) : this.drawCross(ctx, w, h);
+      }
+
+      drawBrace(ctx, w, h) {
+        const a = this.a, b = this.b, T = a + b;
+        const cy = h * 0.38;
+
+        const group = (count, x, color, showQ) => {
+          for (let i = 0; i < count; i++) {
+            const px = x + i * 32;
+            if (showQ) {
+              ctx.strokeStyle = "rgba(255,255,255,0.5)";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.arc(px, cy, 13, 0, TAU); ctx.stroke();
+            } else {
+              ctx.fillStyle = color;
+              ctx.beginPath(); ctx.arc(px, cy, 13, 0, TAU); ctx.fill();
+            }
+          }
+        };
+
+        const gx1 = w * 0.16, gx2 = w * 0.52;
+        group(a, gx1, "rgba(108,140,255,0.85)", this.q === "left");
+        group(b, gx2, "rgba(244,114,182,0.85)", this.q === "right");
+
+        // 大括号
+        const bx1 = gx1 - 8, bx2 = gx2 + (b - 1) * 32 + 24;
+        const by = cy + 44;
+        ctx.strokeStyle = "rgba(251,191,36,0.95)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx1, by - 16);
+        ctx.lineTo(bx1, by);
+        ctx.quadraticCurveTo(bx1, by + 18, bx1 + 18, by + 18);
+        ctx.quadraticCurveTo((bx1 + bx2) / 2, by + 18, (bx1 + bx2) / 2, by + 2);
+        ctx.quadraticCurveTo((bx1 + bx2) / 2, by + 18, bx2 - 18, by + 18);
+        ctx.quadraticCurveTo(bx2, by + 18, bx2, by);
+        ctx.lineTo(bx2, by - 16);
+        ctx.stroke();
+
+        // 问号/总数
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "800 22px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(this.q === "total" ? "?" : `${T}`, (bx1 + bx2) / 2, by + 44);
+
+        // 算式
+        let eq;
+        if (this.q === "total") eq = `? = ${a} + ${b} = ${T}（求总数 → 加法）`;
+        else if (this.q === "left") eq = `? = ${T} − ${b} = ${a}（求部分 → 减法）`;
+        else eq = `? = ${T} − ${a} = ${b}（求部分 → 减法）`;
+        drawPill(ctx, w / 2, h * 0.88, eq, { size: 15, color: "#fbbf24", bg: "rgba(10,14,28,0.78)" });
+
+        // 一图四式
+        drawPill(ctx, w / 2, h * 0.78, `一图四式：${a}+${b}=${T} · ${b}+${a}=${T} · ${T}−${a}=${b} · ${T}−${b}=${a}`, { size: 12.5, color: "#9aa4c0", bg: "rgba(10,14,28,0.6)" });
+        drawTag(ctx, 8, 10, "大括号：问号在下用加，问号在旁用减", "rgba(251,191,36,0.85)");
+      }
+
+      drawCross(ctx, w, h) {
+        const T = this.a + this.b;
+        const k = this.a;   // 划掉左边部分
+        const cy = h * 0.42;
+        const spacing = 42;
+        const x0 = (w - (T - 1) * spacing) / 2;
+        for (let i = 0; i < T; i++) {
+          const x = x0 + i * spacing;
+          ctx.fillStyle = i < k ? "rgba(255,255,255,0.18)" : "rgba(34,211,238,0.85)";
+          ctx.beginPath(); ctx.arc(x, cy, 15, 0, TAU); ctx.fill();
+          if (i < k) {
+            ctx.strokeStyle = "#f87171";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(x - 9, cy - 9); ctx.lineTo(x + 9, cy + 9); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x + 9, cy - 9); ctx.lineTo(x - 9, cy + 9); ctx.stroke();
+          }
+        }
+        // 虚线框住划掉部分
+        ctx.strokeStyle = "rgba(248,113,113,0.6)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x0 - 22, cy - 24, k * spacing - spacing + 44, 48);
+        ctx.setLineDash([]);
+
+        drawPill(ctx, w / 2, h * 0.72, `${T} − ${k} = ${T - k}（划掉/虚线框 = 去掉 → 减法）`, { size: 16, color: "#34d399", bg: "rgba(10,14,28,0.78)" });
+        drawTag(ctx, 8, 10, "划掉、虚线框表示“去掉”", "rgba(248,113,113,0.85)");
+      }
+    }
+
+    const anim = new AddSubScene("scene");
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="找规律：图形循环、数字规律，找到循环单元，下一个是什么？" />
+  <title>找规律 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🔁 找规律</h1>
+      <p class="lede">一组图形或数字“重复出现”，就藏着规律。找到那个<strong>循环单元</strong>，下一个就能猜出来。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>三步找规律</h2>
+      <ol>
+        <li><strong>看</strong>：找出“一组一组”重复的部分（循环单元）。</li>
+        <li><strong>圈</strong>：把循环单元圈出来，比如 △○□ | △○□ | △○□。</li>
+        <li><strong>推</strong>：下一个接着循环单元往下走。</li>
+      </ol>
+
+      <h2>类型</h2>
+      <ul>
+        <li><strong>图形循环</strong>：△○□△○□……（3 个一组）</li>
+        <li><strong>数字规律</strong>：1、3、5、7……（每次都 +2）</li>
+        <li><strong>混合交替</strong>：红、蓝、红、蓝……（颜色交替也算规律）</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>选择难度（2 个一组 / 3 个一组 / 4 个一组），点「新的一题」。</li>
+        <li>先自己说出下一个，再点选项验证。</li>
+      </ul>
+
+      <div class="tip">
+        注意：有的规律“一组”里每个元素还自己会变（如 ▲●▲●●▲●●●……），这种要先数数再找循环。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="clock.html">← 上一课：认识钟表</a>
+      <a class="nav-btn" href="thinking.html">下一课：思维拓展 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    /* 图形种类：circle/triangle/square/star/diamond */
+    function drawShape(c, x, y, r, kind, color) {
+      c.fillStyle = color;
+      c.beginPath();
+      if (kind === "circle") c.arc(x, y, r, 0, TAU);
+      else if (kind === "triangle") { c.moveTo(x, y - r); c.lineTo(x + r * 0.9, y + r * 0.7); c.lineTo(x - r * 0.9, y + r * 0.7); c.closePath(); }
+      else if (kind === "square") { c.rect(x - r, y - r, r * 2, r * 2); }
+      else if (kind === "star") {
+        for (let i = 0; i < 10; i++) {
+          const a = i * Math.PI / 5 - Math.PI / 2;
+          const rr = i % 2 === 0 ? r : r * 0.45;
+          const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+          i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+        }
+        c.closePath();
+      } else { // diamond
+        c.moveTo(x, y - r); c.lineTo(x + r * 0.7, y); c.lineTo(x, y + r); c.lineTo(x - r * 0.7, y); c.closePath();
+      }
+      c.fill();
+    }
+
+    const KINDS = ["circle", "triangle", "square", "star", "diamond"];
+    const COLORS = ["#22d3ee", "#f472b6", "#fbbf24", "#34d399", "#a78bfa"];
+
+    function makePattern(cycleLen) {
+      const cycle = [];
+      for (let i = 0; i < cycleLen; i++) cycle.push([KINDS[(Math.random() * KINDS.length) | 0], COLORS[(Math.random() * COLORS.length) | 0]]);
+      // 保证循环单元内不完全相同
+      if (cycle.every(x => x[0] === cycle[0][0])) cycle[cycleLen - 1] = [KINDS[(Math.random() * KINDS.length) | 0], COLORS[(Math.random() * COLORS.length) | 0]];
+      return cycle;
+    }
+
+    class PatternScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.cycleLen = 3;
+        this.cycle = makePattern(3);
+        this.answered = null;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        [[2, "2 个一组"], [3, "3 个一组"], [4, "4 个一组"]].forEach(([n, label]) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (n === this.cycleLen ? " active" : "");
+          b.textContent = label;
+          b.addEventListener("click", () => { this.cycleLen = n; this.cycle = makePattern(n); this.answered = null; g.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); });
+          g.append(b);
+        });
+        const newBtn = makeBtn("🎲 新的一题", () => { this.cycle = makePattern(this.cycleLen); this.answered = null; }, { primary: true });
+
+        const ansGroup = document.createElement("div");
+        ansGroup.className = "filter-group";
+        const btns = [];
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.addEventListener("click", () => { this.answered = i; btns.forEach(x => x.classList.toggle("active", x === b)); });
+          ansGroup.append(b);
+          btns.push(b);
+        }
+        box.append(g, newBtn, makeSep(), ansGroup);
+        this.ansBtns = btns;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const cy = h * 0.4;
+        const seq = [];
+        for (let i = 0; i < 8; i++) seq.push(this.cycle[i % this.cycle.length]);
+        const spacing = Math.min(58, w * 0.07);
+        const x0 = (w - (8 - 1) * spacing) / 2 - spacing * 0.4;
+
+        // 循环单元高亮
+        const unitW = (this.cycleLen - 1) * spacing + 44;
+        ctx.strokeStyle = "rgba(251,191,36,0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x0 - 16, cy - 42, unitW, 84);
+        ctx.setLineDash([]);
+        drawPill(ctx, x0 + unitW / 2 - 16, cy - 58, `循环单元（${this.cycleLen} 个一组）`, { size: 12, color: "#fbbf24", bg: "rgba(40,30,10,0.8)" });
+
+        // 序列图形
+        seq.forEach((s, i) => {
+          const x = x0 + i * spacing;
+          ctx.globalAlpha = i === 7 ? 0.35 : 1;
+          drawShape(ctx, x, cy, 18, s[0], s[1]);
+          ctx.globalAlpha = 1;
+        });
+        // 第 8 个是“？”
+        drawPill(ctx, x0 + 7 * spacing, cy + 40, "?", { size: 18, color: "#fff", bg: "rgba(10,14,28,0.8)" });
+
+        // 答案选项
+        const opts = [];
+        opts.push(this.cycle[7 % this.cycle.length]);
+        for (let i = 0; i < 3; i++) opts.push([KINDS[(Math.random() * KINDS.length) | 0], COLORS[(Math.random() * COLORS.length) | 0]]);
+        // 打乱（保证第一个是正确答案）
+        const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+        this.ansBtns.forEach((b, i) => {
+          b.innerHTML = "";
+          const s = opts[order[i]];
+          b.textContent = "";
+          const cv = document.createElement("canvas");
+          cv.width = 34; cv.height = 34;
+          const c2 = cv.getContext("2d");
+          drawShape(c2, 17, 17, 12, s[0], s[1]);
+          b.appendChild(cv);
+          b.dataset.kind = order[i];
+        });
+
+        if (this.answered !== null) {
+          const chosen = this.ansBtns[this.answered].dataset.kind;
+          const which = (7 % this.cycleLen) + 1;
+          const ok = Number(chosen) === 0;
+          drawPill(ctx, w / 2, h * 0.85, ok ? `✓ 对！它就是循环单元的第 ${which} 个` : `✗ 再想想：它是循环单元的第 ${which} 个`, { size: 14, color: ok ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.78)" });
+        }
+        drawTag(ctx, 8, 10, "找到循环单元，下一个就出来啦", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new PatternScene("scene");
+  </script>
+</body>
+</html>

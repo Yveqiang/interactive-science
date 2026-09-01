@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="凑十法：拆小数、凑大数、凑成十，再加剩下的数。" />
+  <title>凑十法 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔟</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 一年级</div>
+      <h1>🔟 凑十法</h1>
+      <p class="lede">8 + 5 怎么算最快？把 5 拆成 2 和 3，先 8 + 2 = 10，再 10 + 3 = 13——“拆小数，凑大数，凑成 10 再相加”。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>三步凑十</h2>
+      <ol>
+        <li><strong>拆</strong>：把较小的数拆开，拆出“补满 10”的那几个（8 补 2，所以 5 拆成 2 + 3）。</li>
+        <li><strong>凑</strong>：8 + 2 = 10，凑成整十。</li>
+        <li><strong>加</strong>：10 + 剩下的 3 = 13。</li>
+      </ol>
+      <span class="formula">8 + 5 = 8 + 2 + 3 = 10 + 3 = <span class="hl">13</span></span>
+
+      <h2>为什么先凑 10？</h2>
+      <p>
+        因为“10 加几”是最简单的口算——任何数加 10 都不进位，答案脱口而出。
+        凑十法就是把进位加法，偷偷变成“整十 + 个位数”。
+      </p>
+
+      <h2>高频误区</h2>
+      <ul>
+        <li>❌ 只背答案不知道原理，换一个数就不会。</li>
+        <li>❌ 拆错数：5 要拆成 2 和 3（因为 8 需要补 2），不是 1 和 4。</li>
+        <li>✅ 多种拆法都能算：拆大数凑小数也可以，但通常拆小数更简单。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>点「下一步」，看粉色圆点一步步飞进 10 格框。</li>
+        <li>换一组加法（如 7+6、9+4），观察“拆几补几”。</li>
+        <li>自己口算一遍，再点结果核对。</li>
+      </ul>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="addsub.html">← 上一课：加减法含义</a>
+      <a class="nav-btn" href="shapes3d.html">下一课：认识立体图形 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const MAKETEN = [
+      [8, 5], [7, 6], [9, 4], [6, 7], [5, 9], [8, 7],
+    ];
+
+    class MakeTenScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.big = 8; this.small = 5;
+        this.step = 0;      // 0 初始 1 拆分 2 凑十(动画) 3 结果
+        this.animT = 0;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const nextBtn = makeBtn("下一步 →", () => { if (this.step < 3) { this.step++; if (this.step === 2) this.animT = 0; } }, { primary: true });
+        const prevBtn = makeBtn("← 上一步", () => { if (this.step > 0) this.step--; }, {});
+        const resetBtn = makeBtn("↺ 重来", () => { this.step = 0; }, {});
+
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        MAKETEN.forEach(([x, y]) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn";
+          b.textContent = `${x} + ${y}`;
+          b.addEventListener("click", () => { this.big = x; this.small = y; this.step = 0; });
+          g.append(b);
+        });
+
+        box.append(nextBtn, prevBtn, resetBtn, makeSep(), g);
+      }
+
+      update(dt) {
+        if (this.step === 2 && this.animT < 1) this.animT = Math.min(1, this.animT + dt / 1.2);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const big = this.big, small = this.small;
+        const need = 10 - big;
+        const remain = small - need;
+
+        // 10 格框
+        const cell = Math.min(40, w * 0.045);
+        const fw = cell * 5, fh = cell * 2;
+        const fx = w * 0.16, fy = h * 0.34;
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(fx, fy, fw, fh);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(fx, fy, fw, fh);
+        for (let i = 1; i < 5; i++) {
+          ctx.beginPath(); ctx.moveTo(fx + i * cell, fy); ctx.lineTo(fx + i * cell, fy + fh); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(fx, fy + cell); ctx.lineTo(fx + fw, fy + cell); ctx.stroke();
+
+        // 框内：先放 big 个蓝点；凑十时补 need 个粉点（动画）
+        for (let i = 0; i < 10; i++) {
+          const cx2 = fx + (i % 5) * cell + cell / 2;
+          const cy2 = fy + Math.floor(i / 5) * cell + cell / 2;
+          if (i < big) {
+            ctx.fillStyle = "rgba(108,140,255,0.9)";
+            ctx.beginPath(); ctx.arc(cx2, cy2, cell * 0.32, 0, TAU); ctx.fill();
+          } else if (this.step >= 2 && i < big + need) {
+            ctx.globalAlpha = this.step >= 3 ? 1 : clamp(this.animT, 0, 1);
+            ctx.fillStyle = "rgba(244,114,182,0.9)";
+            ctx.beginPath(); ctx.arc(cx2, cy2, cell * 0.32, 0, TAU); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // 框外：small 个粉点（拆分状态显示 need 个高亮要飞走）
+        const sy = h * 0.34 + fh + 30;
+        for (let i = 0; i < small; i++) {
+          const px = fx + i * 30;
+          const isFly = this.step >= 2 && i < need;
+          if (isFly) {
+            // 飞入动画：从框外位置飞向目标格
+            const t = this.step >= 3 ? 1 : clamp(this.animT, 0, 1);
+            const targetIdx = big + i;
+            const tx = fx + (targetIdx % 5) * cell + cell / 2;
+            const ty = fy + Math.floor(targetIdx / 5) * cell + cell / 2;
+            const qx = lerp(px, tx, t), qy = lerp(sy, ty, t);
+            ctx.fillStyle = "rgba(244,114,182,0.9)";
+            ctx.beginPath(); ctx.arc(qx, qy, cell * 0.28, 0, TAU); ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(244,114,182,0.85)";
+            ctx.beginPath(); ctx.arc(px, sy, cell * 0.28, 0, TAU); ctx.fill();
+          }
+        }
+        // 拆分提示
+        if (this.step === 1) {
+          drawPill(ctx, fx + fw + 110, sy - 40, `把 ${small} 拆成 ${need} 和 ${remain}`, { size: 14, color: "#f472b6", bg: "rgba(10,14,28,0.75)" });
+          // 高亮要飞走的点
+          for (let i = 0; i < small; i++) {
+            if (i < need) {
+              ctx.strokeStyle = "#f472b6";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(fx + i * 30, sy, cell * 0.34, 0, TAU); ctx.stroke();
+            }
+          }
+        }
+
+        // 算式
+        const eqs = [
+          `${big} + ${small} = ?`,
+          `${big} + ${small} = ${big} + ${need} + ${remain}`,
+          `${big} + ${need} = 10`,
+          `10 + ${remain} = ${big + small} ✓`,
+        ];
+        drawPill(ctx, w / 2, h * 0.88, eqs[Math.min(this.step, 3)], { size: 17, color: "#fbbf24", bg: "rgba(10,14,28,0.78)" });
+
+        drawTag(ctx, 8, 10, "拆小数 → 凑成 10 → 加剩下", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new MakeTenScene("scene");
+  </script>
+</body>
+</html>
