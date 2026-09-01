@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="线段、射线、直线：端点个数决定一切，无限延伸到底有多长？" />
+  <title>线段·射线·直线 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📏</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 四年级</div>
+      <h1>📏 线段·射线·直线</h1>
+      <p class="lede">线段有两个端点、射线只有一个端点、直线一个都没有——端点个数，就是它们的身份证。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>用端点个数来区分</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🔴🔴</span>线段</h4><p>2 个端点，长度可测量，如一条 5 厘米的线段。</p></div>
+        <div class="info-item"><h4><span class="ico">🔴</span>射线</h4><p>1 个端点，向一端无限延伸，<strong>不能测量长度</strong>。</p></div>
+        <div class="info-item"><h4><span class="ico">0 个端点</span>直线</h4><p>两端无限延伸，<strong>不能测量长度</strong>。</p></div>
+      </div>
+      <p>
+        “无限延伸”是什么意思？就是一直画下去、永远没有尽头。既然没有尽头，就<strong>没有长度可以量</strong>——
+        所以“直线长 10 厘米”“射线比线段长”都是错的。
+      </p>
+
+      <h2>三个高频误区</h2>
+      <ul>
+        <li>❌ 射线比线段长 —— 射线无限长，<strong>无法比较</strong>长短。</li>
+        <li>❌ 一条直线长 10 厘米 —— 直线没有端点，不可度量。</li>
+        <li>❌ 直线很长、射线中等、线段最短 —— 只有线段能量出长度，其余两个都没有长度。</li>
+      </ul>
+
+      <h2>想想看</h2>
+      <ul>
+        <li>选一种图形，观察它的端点和延伸方向。</li>
+        <li>点「向无限延伸」：看射线/直线的箭头跑出屏幕，永远不回头。</li>
+        <li>做完下面的判断题，看你能对几题！</li>
+      </ul>
+
+      <div class="tip">
+        两点之间，<strong>线段最短</strong>——所以地图上的直线路径、狗跑去捡球，都走“两点连线”。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="eqfraction.html">← 上一课：等值分数</a>
+      <a class="nav-btn" href="angle.html">下一课：角的认识 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const QUIZ = [
+      { q: "一条直线长 10 厘米。", ans: false, why: "直线没有端点、无限延伸，不能测量长度。" },
+      { q: "射线比线段长。", ans: false, why: "射线无限长，无法和有限长的线段比较。" },
+      { q: "两点之间，线段最短。", ans: true, why: "连接两点的线中，线段是唯一能量出长度的最短路径。" },
+      { q: "射线只有一个端点。", ans: true, why: "射线从端点出发，向一个方向无限延伸。" },
+      { q: "线段有两个端点，所以它也是射线。", ans: false, why: "射线只有一个端点，和线段不是一回事。" },
+    ];
+
+    class LineScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.focus = 0;        // 0线段 1射线 2直线
+        this.length = 5;       // 线段长度(cm)
+        this.extend = 0;       // 无限延伸动画 0..1
+        this.qi = 0;
+        this.answered = false;
+        this.correct = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const typeGroup = document.createElement("div");
+        typeGroup.className = "filter-group";
+        const mk = (label, i) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (i === 0 ? " active" : "");
+          b.textContent = label;
+          b.addEventListener("click", () => { this.focus = i; this.extend = 0; typeGroup.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); });
+          return b;
+        };
+        typeGroup.append(mk("线段", 0), mk("射线", 1), mk("直线", 2));
+
+        const extendBtn = makeBtn("↗ 向无限延伸", () => { this.extend = 0.001; }, { primary: true, title: "让射线/直线跑出屏幕" });
+        const length = makeSlider({ id: "sl-len", label: "线段长度", min: 1, max: 10, step: 0.5, value: this.length, format: v => v.toFixed(1) + " cm", onInput: v => { this.length = v; } });
+        length.row.style.display = "none";
+
+        // 判断题
+        const quizGroup = document.createElement("div");
+        quizGroup.className = "filter-group";
+        const yesBtn = makeBtn("✓ 对", () => this.answer(true), { title: "判断为正确" });
+        const noBtn = makeBtn("✗ 错", () => this.answer(false), { title: "判断为错误" });
+        const nextBtn = makeBtn("下一题 →", () => { this.qi = (this.qi + 1) % QUIZ.length; this.answered = false; }, {});
+        quizGroup.append(yesBtn, noBtn, nextBtn);
+
+        box.append(typeGroup, makeSep(), extendBtn, length.row, makeSep(), quizGroup);
+
+        // 切换图形时显示/隐藏长度滑块与延伸按钮
+        const sync = () => {
+          length.row.style.display = this.focus === 0 ? "" : "none";
+          extendBtn.style.display = this.focus === 0 ? "none" : "";
+        };
+        typeGroup.addEventListener("click", sync);
+        sync();
+      }
+
+      answer(v) {
+        if (this.answered) return;
+        this.answered = true;
+        this.correct = v === QUIZ[this.qi].ans;
+      }
+
+      update(dt) {
+        if (this.extend > 0 && this.extend < 1) this.extend = Math.min(1, this.extend + dt * 1.5);
+        if (this.extend >= 1) this.extend = 0;
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const y0 = h * 0.16, y1 = h * 0.34, y2 = h * 0.52;
+        const ex = this.extend;
+
+        // 线段
+        const segPx = 30 + this.length * 26;
+        const sx0 = w * 0.2 - segPx / 2, sx1 = w * 0.2 + segPx / 2;
+        this.drawType(ctx, 0, sx0, sx1, y0);
+        if (this.focus === 0) {
+          // 测量括号
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(sx0, y0 + 22); ctx.lineTo(sx1, y0 + 22);
+          ctx.moveTo(sx0, y0 + 14); ctx.lineTo(sx0, y0 + 30);
+          ctx.moveTo(sx1, y0 + 14); ctx.lineTo(sx1, y0 + 30);
+          ctx.stroke();
+          drawPill(ctx, (sx0 + sx1) / 2, y0 + 40, `可测量：${fmt(this.length, 1)} cm`, { size: 13, color: "#fbbf24" });
+        }
+
+        // 射线：从左侧端点向右无限延伸
+        const rx0 = w * 0.2, rx1 = w * 0.92;
+        this.drawType(ctx, 1, rx0, rx1, y1, true, ex);
+        if (this.focus === 1) {
+          drawPill(ctx, rx0 + 80, y1 - 26, "1 个端点 → 无限延伸", { size: 13, color: "#22d3ee" });
+          drawPill(ctx, w * 0.82, y1 - 26, "不能测量长度", { size: 13, color: "#f87171" });
+        }
+
+        // 直线：两端无限延伸
+        this.drawType(ctx, 2, w * 0.08, w * 0.92, y2, false, ex);
+        if (this.focus === 2) {
+          drawPill(ctx, w * 0.3, y2 - 26, "0 个端点 · 两端无限延伸", { size: 13, color: "#f472b6" });
+          drawPill(ctx, w * 0.72, y2 - 26, "不能测量长度", { size: 13, color: "#f87171" });
+        }
+
+        // 图例
+        drawTag(ctx, 8, 10, "线段：2 端点 · 射线：1 端点 · 直线：0 端点", "rgba(108,140,255,0.85)");
+
+        // 判断题区
+        const q = QUIZ[this.qi];
+        const qy = h * 0.78;
+        ctx.fillStyle = "rgba(255,255,255,0.1)";
+        roundRect(ctx, w * 0.1, qy - 22, w * 0.8, 44, 12);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "600 16px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(`判断：${q.q}`, w / 2, qy);
+        if (this.answered) {
+          const color = this.correct ? "#34d399" : "#f87171";
+          drawPill(ctx, w / 2, qy + 52, `${this.correct ? "✓ 回答正确！" : "✗ 再想想～"} ${q.why}`, { size: 12.5, color, bg: "rgba(10,14,28,0.75)" });
+        }
+      }
+
+      drawType(ctx, type, x0, x1, y, rightArrow, ex) {
+        ctx.strokeStyle = type === this.focus ? "#22d3ee" : "rgba(255,255,255,0.3)";
+        ctx.lineWidth = type === this.focus ? 3.5 : 2;
+        const toX = type === 1 ? x1 + (rightArrow && ex > 0 ? ex * 80 : 0) : x1;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(toX, y);
+        ctx.stroke();
+
+        if (type === 0) {
+          ctx.fillStyle = "#f87171";
+          [x0, x1].forEach(x => { ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); });
+        } else if (type === 1) {
+          ctx.fillStyle = "#f87171";
+          ctx.beginPath(); ctx.arc(x0, y, 5, 0, TAU); ctx.fill();
+          // 箭头
+          ctx.fillStyle = type === this.focus ? "#22d3ee" : "rgba(255,255,255,0.4)";
+          ctx.beginPath();
+          ctx.moveTo(toX, y);
+          ctx.lineTo(toX - 12, y - 6);
+          ctx.lineTo(toX - 12, y + 6);
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = type === this.focus ? "#f472b6" : "rgba(255,255,255,0.4)";
+          ctx.beginPath();
+          ctx.moveTo(x0, y); ctx.lineTo(x0 + 12, y - 6); ctx.lineTo(x0 + 12, y + 6); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(toX, y); ctx.lineTo(toX - 12, y - 6); ctx.lineTo(toX - 12, y + 6); ctx.closePath(); ctx.fill();
+        }
+      }
+    }
+
+    const anim = new LineScene("scene");
+  </script>
+</body>
+</html>

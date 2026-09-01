@@ -9,7 +9,7 @@
 /* ---------------- 课程数据 ---------------- */
 const COURSES = [
   {
-    id: "fraction", cat: "base", emoji: "🍕", title: "分数入门",
+    id: "fraction", cat: "base", grade: "三年级", emoji: "🍕", title: "分数入门",
     desc: "把披萨平均切成几份、取走几份——分母、分子从此不再抽象，分数的大小一看便知。",
     tags: ["分数", "小学"],
     thumb: (c, w, h, t) => {
@@ -29,7 +29,7 @@ const COURSES = [
     },
   },
   {
-    id: "eqfraction", cat: "base", emoji: "➗", title: "等值分数",
+    id: "eqfraction", cat: "base", grade: "三年级", emoji: "➗", title: "等值分数",
     desc: "1/2 = 2/4 = 3/6？分子分母同时乘或除以同一个数，分数的大小不变——切细一点，还是那么多。",
     tags: ["分数", "小学"],
     thumb: (c, w, h, t) => {
@@ -48,7 +48,7 @@ const COURSES = [
     },
   },
   {
-    id: "balance", cat: "base", emoji: "⚖️", title: "解方程天平",
+    id: "balance", cat: "base", grade: "初中", emoji: "⚖️", title: "解方程天平",
     desc: "方程就是天平：两边同时拿走或平分，天平依旧平衡。跟着提示一步步解出 x，等式性质了然于心。",
     tags: ["方程", "初中"],
     thumb: (c, w, h, t) => {
@@ -64,7 +64,7 @@ const COURSES = [
     },
   },
   {
-    id: "primes", cat: "base", emoji: "🔢", title: "质数与筛法",
+    id: "primes", cat: "base", grade: "五年级", emoji: "🔢", title: "质数与筛法",
     desc: "把合数一个个划掉，剩下的就是质数。埃拉托斯特尼筛法，两千年了依然是最优雅的找质数方法。",
     tags: ["质数", "小学"],
     thumb: (c, w, h, t) => {
@@ -88,7 +88,7 @@ const COURSES = [
     },
   },
   {
-    id: "triarea", cat: "base", emoji: "📏", title: "三角形面积",
+    id: "triarea", cat: "base", grade: "五年级", emoji: "📏", title: "三角形面积",
     desc: "两个完全相同的三角形翻一翻、拼一拼，正好凑成一个平行四边形——面积公式自己会说话。",
     tags: ["面积", "小学"],
     thumb: (c, w, h, t) => {
@@ -113,7 +113,7 @@ const COURSES = [
     },
   },
   {
-    id: "circarea", cat: "base", emoji: "⭕", title: "圆的周长与面积",
+    id: "circarea", cat: "base", grade: "六年级", emoji: "⭕", title: "圆的周长与面积",
     desc: "把圆周滚成一条直线、把圆切成扇形拼成长方形——C = 2πr 和 S = πr² 是怎么来的，看得见摸得着。",
     tags: ["圆", "小学"],
     thumb: (c, w, h, t) => {
@@ -128,7 +128,7 @@ const COURSES = [
     },
   },
   {
-    id: "numberline", cat: "base", emoji: "🐸", title: "负数与数轴",
+    id: "numberline", cat: "base", grade: "初中", emoji: "🐸", title: "负数与数轴",
     desc: "数轴就是一条马路：加正数往右跳，加负数往左跳。3 + (−5) = −2，跳一跳就明白。",
     tags: ["负数", "初中"],
     thumb: (c, w, h, t) => {
@@ -150,7 +150,7 @@ const COURSES = [
     },
   },
   {
-    id: "mean", cat: "base", emoji: "📊", title: "平均数",
+    id: "mean", cat: "base", grade: "四年级", emoji: "📊", title: "平均数",
     desc: "把高的柱子削平、补到矮的柱子上，大家一样高——这个高度就是平均数，移多补少最直观。",
     tags: ["统计", "小学"],
     thumb: (c, w, h, t) => {
@@ -173,6 +173,203 @@ const COURSES = [
       c.strokeStyle = "rgba(52,211,153,0.9)";
       c.setLineDash([4, 3]);
       c.beginPath(); c.moveTo(0, meanY); c.lineTo(w, meanY); c.stroke();
+    },
+  },
+  {
+    id: "line", cat: "base", grade: "四年级", emoji: "📏", title: "线段·射线·直线",
+    desc: "线段有头有尾能量长度，射线只有一头、直线两头都没有——“无限延伸”到底是多长？",
+    tags: ["图形", "四年级"],
+    thumb: (c, w, h, t) => {
+      const y = h * 0.5, focus = Math.floor(t * 0.5) % 3;
+      c.lineWidth = 2.5;
+      for (let i = 0; i < 3; i++) {
+        c.strokeStyle = i === focus ? "rgba(34,211,238,0.95)" : "rgba(255,255,255,0.22)";
+        const y0 = h * 0.2 + i * h * 0.3;
+        c.beginPath();
+        if (i === 0) { c.moveTo(w * 0.15, y0); c.lineTo(w * 0.85, y0); }
+        else if (i === 1) { c.moveTo(w * 0.15, y0); c.lineTo(w * 1.1, y0); }
+        else { c.moveTo(-w * 0.1, y0); c.lineTo(w * 1.1, y0); }
+        c.stroke();
+        if (i === 0) { c.fillStyle = "#f87171"; [w * 0.15, w * 0.85].forEach(x => { c.beginPath(); c.arc(x, y0, 4, 0, TAU); c.fill(); }); }
+        else if (i === 1) { c.fillStyle = "#f87171"; c.beginPath(); c.arc(w * 0.15, y0, 4, 0, TAU); c.fill(); }
+      }
+    },
+  },
+  {
+    id: "angle", cat: "base", grade: "四年级", emoji: "📐", title: "角的认识",
+    desc: "角的大小只跟两条边张开的程度有关，跟边画多长没关系！锐角、直角、钝角、平角、周角一次分清。",
+    tags: ["角", "四年级"],
+    thumb: (c, w, h, t) => {
+      const cx = w * 0.35, cy = h * 0.7;
+      const th = (Math.sin(t * 0.7) + 1) * 0.55 * Math.PI;
+      const L = Math.min(w, h) * 0.5;
+      c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + L, cy); c.stroke();
+      c.strokeStyle = "#22d3ee";
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(th) * L, cy - Math.sin(th) * L); c.stroke();
+      c.strokeStyle = "rgba(251,191,36,0.9)"; c.lineWidth = 2;
+      c.beginPath(); c.arc(cx, cy, L * 0.25, -th, 0); c.stroke();
+    },
+  },
+  {
+    id: "quads", cat: "base", grade: "四年级", emoji: "🔷", title: "四边形家族",
+    desc: "长方形、正方形、平行四边形、梯形……它们什么关系？斜着放的平行四边形还是平行四边形吗？",
+    tags: ["四边形", "四年级"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, s = Math.min(w, h) * 0.32;
+      const skew = Math.sin(t * 0.8) * 0.35;
+      const pts = [[cx - s, cy + s * 0.4], [cx + s, cy + s * 0.4], [cx + s * 0.6, cy - s * 0.4], [cx - s * 0.6, cy - s * 0.4]];
+      c.fillStyle = "rgba(108,140,255,0.4)";
+      c.beginPath();
+      pts.forEach((p, i) => i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1]));
+      c.closePath(); c.fill();
+      c.strokeStyle = "#6c8cff"; c.lineWidth = 2.5;
+      c.stroke();
+    },
+  },
+  {
+    id: "symm", cat: "base", grade: "四年级", emoji: "🪞", title: "图形的运动",
+    desc: "轴对称、平移、旋转——图形换个位置、翻个面，还是不是原来那个它？",
+    tags: ["对称", "四年级"],
+    thumb: (c, w, h, t) => {
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.22;
+      c.strokeStyle = "rgba(255,255,255,0.4)"; c.lineWidth = 2;
+      c.setLineDash([4, 4]);
+      c.beginPath(); c.moveTo(cx, cy - r * 1.6); c.lineTo(cx, cy + r * 1.6); c.stroke();
+      c.setLineDash([]);
+      const draw = (x) => {
+        c.fillStyle = "#f472b6";
+        c.beginPath(); c.arc(x, cy, r * 0.7, 0, TAU); c.fill();
+        c.beginPath(); c.moveTo(x, cy - r * 0.4); c.lineTo(x, cy + r * 1.1); c.lineTo(x + r * 0.7, cy + r * 0.2); c.closePath(); c.fill();
+      };
+      draw(cx - r * 0.6);
+      c.globalAlpha = 0.55; draw(cx + r * 0.6); c.globalAlpha = 1;
+    },
+  },
+  {
+    id: "tristick", cat: "base", grade: "五年级", emoji: "🥢", title: "三角形三边关系",
+    desc: "任意的三根小棒都能围成三角形吗？任意两边之和大于第三边——差一点都不行。",
+    tags: ["三角形", "五年级"],
+    thumb: (c, w, h, t) => {
+      const y = h * 0.75;
+      c.lineWidth = 8; c.lineCap = "round";
+      const drawStick = (x, len, color) => { c.strokeStyle = color; c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke(); };
+      drawStick(w * 0.1, w * 0.22, "#22d3ee");
+      drawStick(w * 0.1 + w * 0.22, w * 0.2, "#f472b6");
+      drawStick(w * 0.58, w * 0.48, "#fbbf24");
+      c.fillStyle = "rgba(255,255,255,0.6)";
+      c.font = "11px sans-serif"; c.textAlign = "center";
+      c.fillText("2+3 < 6 → 围不成", w * 0.52, h * 0.35);
+    },
+  },
+  {
+    id: "trisum", cat: "base", grade: "五年级", emoji: "🔺", title: "三角形内角和 180°",
+    desc: "把三角形的三个角撕下来拼到一起，正好是一条直线——任何三角形都是 180°。",
+    tags: ["三角形", "五年级"],
+    thumb: (c, w, h, t) => {
+      const u = (Math.sin(t * 0.7) + 1) / 2;
+      const cx = w / 2, cy = h * 0.62, s = Math.min(w, h) * 0.3;
+      const A = [cx, cy - s], B = [cx - s * 1.1, cy + s * 0.5], C = [cx + s * 1.1, cy + s * 0.5];
+      c.fillStyle = "rgba(108,140,255,0.5)";
+      c.beginPath(); [A, B, C].forEach((p, i) => i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1])); c.closePath(); c.fill();
+      const pts = [B, C, A];
+      const colors = ["#22d3ee", "#f472b6", "#fbbf24"];
+      const target = [w * 0.3, w * 0.5, w * 0.7].map(x => [x, h * 0.22]);
+      pts.forEach((p, i) => {
+        const q = [lerp(p[0], target[i][0], u), lerp(p[1], target[i][1], u)];
+        c.fillStyle = colors[i];
+        c.beginPath(); c.arc(q[0], q[1], 4, 0, TAU); c.fill();
+      });
+    },
+  },
+  {
+    id: "paraarea", cat: "base", grade: "五年级", emoji: "✂️", title: "平行四边形面积",
+    desc: "沿着高剪一刀，把三角形挪到另一边——平行四边形就变成了长方形，面积 = 底 × 高。",
+    tags: ["面积", "五年级"],
+    thumb: (c, w, h, t) => {
+      const u = (Math.sin(t * 0.8) + 1) / 2;
+      const y0 = h * 0.8, top = h * 0.3;
+      const skew = w * 0.16 * (1 - u);
+      c.fillStyle = "rgba(108,140,255,0.5)";
+      c.beginPath();
+      c.moveTo(w * 0.1, y0); c.lineTo(w * 0.9, y0);
+      c.lineTo(w * 0.9 - skew, top); c.lineTo(w * 0.1 - skew, top);
+      c.closePath(); c.fill();
+      c.strokeStyle = "#6c8cff"; c.lineWidth = 2;
+      c.stroke();
+    },
+  },
+  {
+    id: "measure", cat: "base", grade: "五年级", emoji: "📦", title: "周长·面积·体积",
+    desc: "周长是一条线的长度，面积是一块面的大小，体积是一坨空间——三种单位别再用混啦！",
+    tags: ["概念", "五年级"],
+    thumb: (c, w, h, t) => {
+      const s = Math.min(w, h) * 0.42, cx = w * 0.5, cy = h * 0.5;
+      const mode = Math.floor(t * 0.5) % 3;
+      if (mode === 0) { // 周长：描边
+        c.strokeStyle = "#fbbf24"; c.lineWidth = 3;
+        const ang = (t * 1.2) % TAU;
+        const per = 4 * s;
+        const d = (ang / TAU) * per;
+        c.beginPath();
+        c.rect(cx - s / 2, cy - s / 2, Math.min(d, s), s * 0);
+        c.stroke();
+      } else if (mode === 1) { // 面积：填充
+        c.fillStyle = "rgba(34,211,238,0.7)";
+        c.fillRect(cx - s / 2, cy - s / 2, s, s);
+      } else { // 体积：立方体
+        c.strokeStyle = "rgba(244,114,182,0.9)"; c.lineWidth = 2;
+        const z = s * 0.4;
+        c.strokeRect(cx - s / 2, cy - s / 2, s, s);
+        c.beginPath();
+        c.moveTo(cx - s / 2, cy - s / 2 - z); c.lineTo(cx + s / 2, cy - s / 2 - z); c.lineTo(cx + s / 2, cy - s / 2); c.stroke();
+        c.beginPath(); c.moveTo(cx + s / 2, cy - s / 2); c.lineTo(cx + s / 2, cy - s / 2 - z); c.stroke();
+      }
+    },
+  },
+  {
+    id: "cuboid", cat: "base", grade: "五年级", emoji: "🧊", title: "长方体与表面积",
+    desc: "把长方体展开成一张平面图，6 个面清清楚楚。无盖鱼缸、通风管要少算几个面？展开一看全明白。",
+    tags: ["立体图形", "五年级"],
+    thumb: (c, w, h, t) => {
+      const u = (Math.sin(t * 0.7) + 1) / 2;
+      const cx = w / 2, cy = h / 2;
+      const lw = w * 0.3, lh = h * 0.22, d = h * 0.12;
+      const off = u * 40;
+      // 前
+      c.fillStyle = "rgba(108,140,255,0.6)";
+      c.fillRect(cx - lw / 2, cy - lh / 2, lw, lh);
+      // 上（展开后上移）
+      c.fillStyle = "rgba(34,211,238,0.5)";
+      c.beginPath();
+      c.moveTo(cx - lw / 2, cy - lh / 2);
+      c.lineTo(cx - lw / 2 + d, cy - lh / 2 - d);
+      c.lineTo(cx + lw / 2 + d, cy - lh / 2 - d);
+      c.lineTo(cx + lw / 2, cy - lh / 2);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 1.5;
+      c.stroke();
+      c.strokeRect(cx - lw / 2, cy - lh / 2, lw, lh);
+    },
+  },
+  {
+    id: "cylcone", cat: "base", grade: "六年级", emoji: "🧻", title: "圆柱与圆锥",
+    desc: "圆柱的侧面展开是一个长方形；等底等高的圆柱体积是圆锥的 3 倍——1/3 别再忘了！",
+    tags: ["立体图形", "六年级"],
+    thumb: (c, w, h, t) => {
+      const u = (Math.sin(t * 0.7) + 1) / 2;
+      const cx = w / 2, cy = h * 0.62, r = Math.min(w, h) * 0.24, hh = h * 0.36;
+      // 圆柱（展开侧面）
+      c.fillStyle = "rgba(108,140,255,0.55)";
+      c.beginPath();
+      c.moveTo(cx - r, cy - hh); c.lineTo(cx + r, cy - hh);
+      c.lineTo(cx + r + u * r * 3.14, cy); c.lineTo(cx - r + u * r * 3.14, cy);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 1.5;
+      c.stroke();
+      // 顶圆
+      c.strokeStyle = "rgba(34,211,238,0.9)";
+      c.beginPath(); c.ellipse(cx, cy - hh, r, r * 0.3, 0, 0, TAU); c.stroke();
     },
   },
   {
@@ -357,10 +554,12 @@ const COURSES = [
 
 /* ---------------- 卡片渲染 ---------------- */
 const grid = document.getElementById("courseGrid");
+const GRADE_ORDER = ["三年级", "四年级", "五年级", "六年级", "初中"];
 
 function cardHTML(c) {
   const catMap = { math: ["math", "数学"], phy: ["phy", "物理"], base: ["base", "基础数学"] };
   const [catCls, catName] = catMap[c.cat] || ["", c.cat];
+  const gradeTag = c.grade ? `<span class="tag base">${c.grade}</span>` : "";
   return `
     <a class="card" href="lessons/${c.id}.html" data-cat="${c.cat}" data-title="${c.title}" data-tags="${c.tags.join(" ")}">
       <div class="card-thumb">
@@ -372,6 +571,7 @@ function cardHTML(c) {
         <p class="desc">${c.desc}</p>
         <div class="card-tags">
           ${c.tags.map(t => `<span class="tag ${t === "入门" ? "adv" : t === "进阶" ? "adv" : ""}">${t}</span>`).join("")}
+          ${gradeTag}
           <span class="tag ${catCls}">${catName}</span>
         </div>
         <span class="card-cta">开始探索 →</span>
@@ -379,16 +579,36 @@ function cardHTML(c) {
     </a>`;
 }
 
-function render(filter = "all", kw = "") {
+function render(filter = "all", kw = "", grade = "all") {
   kw = kw.trim().toLowerCase();
   const list = COURSES.filter(c =>
     (filter === "all" || c.cat === filter) &&
+    (grade === "all" || c.grade === grade) &&
     (!kw || (c.title + c.desc + c.tags.join(" ")).toLowerCase().includes(kw))
   );
-  grid.innerHTML = list.length
-    ? list.map(cardHTML).join("")
-    : `<div class="empty-tip">没有找到相关课程，换个关键词试试 🤔</div>`;
-  thumbManager.restart(list);
+  let html, ordered = list;
+  if (filter === "base" && grade === "all" && !kw) {
+    // 「基础数学」默认按年级分组展示
+    const sections = [];
+    ordered = [];
+    for (const g of GRADE_ORDER) {
+      const items = list.filter(c => c.grade === g);
+      if (items.length) {
+        ordered.push(...items);
+        sections.push(
+          `<div class="grade-section"><h2 class="grade-title">${g}<small>${items.length} 节</small></h2>` +
+          `<div class="course-grid">${items.map(cardHTML).join("")}</div></div>`
+        );
+      }
+    }
+    html = sections.length ? sections.join("") : `<div class="empty-tip">该年级的课程还在制作中，敬请期待…</div>`;
+  } else {
+    html = ordered.length
+      ? `<div class="course-grid">${ordered.map(cardHTML).join("")}</div>`
+      : `<div class="empty-tip">没有找到相关课程，换个关键词试试 🤔</div>`;
+  }
+  grid.innerHTML = html;
+  thumbManager.restart(ordered);
 }
 
 /* ---------------- 卡片微缩动画（单循环，可重建） ---------------- */
@@ -466,17 +686,41 @@ const thumbManager = (() => {
 /* ---------------- 筛选 + 搜索 ---------------- */
 const filterGroup = document.getElementById("filterGroup");
 const searchInput = document.getElementById("searchInput");
+const gradeFilterEl = document.getElementById("gradeFilter");
 let curFilter = "all";
+let curGrade = "all";
+
+// 年级筛选按钮（仅「基础数学」显示）
+const gradeBtns = [];
+["全部年级", ...GRADE_ORDER].forEach((label, i) => {
+  const b = document.createElement("button");
+  b.className = "filter-btn" + (i === 0 ? " active" : "");
+  b.textContent = label;
+  b.dataset.grade = i === 0 ? "all" : label;
+  b.addEventListener("click", () => {
+    curGrade = b.dataset.grade;
+    gradeBtns.forEach(x => x.classList.toggle("active", x === b));
+    render(curFilter, searchInput.value, curGrade);
+  });
+  gradeFilterEl.appendChild(b);
+  gradeBtns.push(b);
+});
 
 filterGroup.addEventListener("click", (e) => {
   const btn = e.target.closest(".filter-btn");
   if (!btn) return;
   curFilter = btn.dataset.filter;
   filterGroup.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
-  render(curFilter, searchInput.value);
+  const isBase = curFilter === "base";
+  gradeFilterEl.style.display = isBase ? "flex" : "none";
+  if (!isBase && curGrade !== "all") {
+    curGrade = "all";
+    gradeBtns.forEach(b => b.classList.toggle("active", b.dataset.grade === "all"));
+  }
+  render(curFilter, searchInput.value, curGrade);
 });
 
-searchInput.addEventListener("input", () => render(curFilter, searchInput.value));
+searchInput.addEventListener("input", () => render(curFilter, searchInput.value, curGrade));
 
 /* ---------------- Hero 粒子背景 ---------------- */
 (function heroParticles() {

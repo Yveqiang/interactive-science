@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="图形的运动：轴对称、平移、旋转——图形变了位置和方向，还是原来那个它。" />
+  <title>图形的运动 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪞</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 四年级</div>
+      <h1>🪞 图形的运动</h1>
+      <p class="lede">把图形翻一翻、移一移、转一转——它的形状和大小都没变，只是“换了个姿势”。三种运动各有各的规矩。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>三种运动三句话</h2>
+      <div class="info-grid">
+        <div class="info-item"><h4><span class="ico">🪞</span>轴对称</h4><p>沿一条直线对折，两边完全重合，这条线叫<strong>对称轴</strong>。</p></div>
+        <div class="info-item"><h4><span class="ico">➡️</span>平移</h4><p>图形沿一个方向移动，形状大小方向都不变。</p></div>
+        <div class="info-item"><h4><span class="ico">🔄</span>旋转</h4><p>图形绕一个点（<strong>旋转中心</strong>）转动，形状大小不变。</p></div>
+      </div>
+
+      <h2>高频误区</h2>
+      <ul>
+        <li>❌ 以为斜线都是对称轴 —— 对称轴必须是<strong>对折后两边完全重合</strong>的线。长方形沿对角线折，就不重合！</li>
+        <li>❌ 数对称轴漏数 —— 正方形有 4 条对称轴（2 条中线 + 2 条对角线），长方形只有 2 条。</li>
+        <li>❌ 旋转时乱转 —— 旋转必须说清<strong>中心、方向、角度</strong>，缺一不可。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>「轴对称」：先用<strong>竖线</strong>当轴——翻转后两边完全重合 ✓；再换成<strong>对角线</strong>——对不上了 ✗。再换成正方形试试：它的对角线是对称轴！</li>
+        <li>「平移」：拖动滑块，房子整整齐齐地搬家，样子一点没变。</li>
+        <li>「旋转」：三角形绕着红点转圈，转到 180° 正好倒过来。</li>
+      </ul>
+
+      <div class="tip">
+        判断对称轴的方法：想象沿这条线对折，看看图形的每一部分是否都能找到“另一半”完全重合。折得上，就是对称轴。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="quads.html">← 上一课：四边形家族</a>
+      <a class="nav-btn" href="tristick.html">下一课：三角形三边关系 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class SymmScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.mode = "sym";      // sym | move | rot
+        this.symShape = "rect"; // rect | square
+        this.axis = "vertical"; // vertical | diagonal
+        this.flip = 0;          // 翻转程度
+        this.dx = 0.35;         // 平移
+        this.angle = 60;        // 旋转角度
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+
+        const modes = document.createElement("div");
+        modes.className = "filter-group";
+        const mSym = document.createElement("button"); mSym.className = "filter-btn active"; mSym.textContent = "轴对称";
+        const mMove = document.createElement("button"); mMove.className = "filter-btn"; mMove.textContent = "平移";
+        const mRot = document.createElement("button"); mRot.className = "filter-btn"; mRot.textContent = "旋转";
+        const setMode = (m) => {
+          this.mode = m;
+          [mSym, mMove, mRot].forEach((b, i) => b.classList.toggle("active", ["sym", "move", "rot"][i] === m));
+          shapeGroup.style.display = m === "sym" ? "" : "none";
+          axisBtn.style.display = m === "sym" ? "" : "none";
+          moveS.row.style.display = m === "move" ? "" : "none";
+          rotS.row.style.display = m === "rot" ? "" : "none";
+        };
+        mSym.addEventListener("click", () => setMode("sym"));
+        mMove.addEventListener("click", () => setMode("move"));
+        mRot.addEventListener("click", () => setMode("rot"));
+        modes.append(mSym, mMove, mRot);
+
+        // 轴对称控件
+        const shapeGroup = document.createElement("div");
+        shapeGroup.className = "filter-group";
+        const bRect = document.createElement("button"); bRect.className = "filter-btn active"; bRect.textContent = "长方形";
+        const bSq = document.createElement("button"); bSq.className = "filter-btn"; bSq.textContent = "正方形";
+        bRect.addEventListener("click", () => { this.symShape = "rect"; bRect.classList.add("active"); bSq.classList.remove("active"); });
+        bSq.addEventListener("click", () => { this.symShape = "square"; bSq.classList.add("active"); bRect.classList.remove("active"); });
+        shapeGroup.append(bRect, bSq);
+
+        const axisBtn = makeBtn("↕ 换成斜对称轴", () => { this.axis = this.axis === "vertical" ? "diagonal" : "vertical"; axisBtn.textContent = this.axis === "vertical" ? "↕ 换成斜对称轴" : "↗ 换成竖对称轴"; }, { primary: true });
+
+        const moveS = makeSlider({ id: "sl-dx", label: "平移距离", min: 0, max: 1, step: 0.01, value: this.dx, onInput: v => { this.dx = v; } });
+        const rotS = makeSlider({ id: "sl-rot", label: "旋转角度", min: 0, max: 360, step: 1, value: this.angle, format: v => v + "°", onInput: v => { this.angle = v; } });
+        moveS.row.style.display = "none";
+        rotS.row.style.display = "none";
+
+        box.append(modes, makeSep(), shapeGroup, axisBtn, moveS.row, rotS.row);
+      }
+
+      update(dt) {
+        this.flip = Math.min(1, this.flip + dt * 2.5);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        this.mode === "sym" ? this.drawSym(ctx, w, h) : this.mode === "move" ? this.drawMove(ctx, w, h) : this.drawRot(ctx, w, h);
+      }
+
+      /* ---- 轴对称 ---- */
+      drawSym(ctx, w, h) {
+        const cx = w / 2, cy = h * 0.52;
+        const isSquare = this.symShape === "square";
+        const S = Math.min(w * 0.14, h * 0.2);
+        const halfW = isSquare ? S : S * 0.6;
+        const halfH = S * 0.6;
+        const rect = [[cx - halfW, cy - halfH], [cx + halfW, cy - halfH], [cx + halfW, cy + halfH], [cx - halfW, cy + halfH]];
+
+        // 对称轴
+        ctx.strokeStyle = "rgba(251,191,36,0.9)";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        if (this.axis === "vertical") {
+          ctx.moveTo(cx, cy - halfH - 40); ctx.lineTo(cx, cy + halfH + 40);
+        } else {
+          ctx.moveTo(cx - 90, cy - 90); ctx.lineTo(cx + 90, cy + 90);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawPill(ctx, this.axis === "vertical" ? cx : cx + 120, cy - halfH - 52, this.axis === "vertical" ? "对称轴" : "这条斜线是对称轴吗？", { size: 13, color: "#fbbf24" });
+
+        // 图形主体（青色）+ 左半部分色
+        ctx.fillStyle = "rgba(34,211,238,0.35)";
+        ctx.beginPath(); rect.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // 粉色左半
+        ctx.fillStyle = "rgba(244,114,182,0.65)";
+        ctx.beginPath();
+        if (this.axis === "vertical") {
+          ctx.moveTo(cx, cy - halfH); ctx.lineTo(cx - halfW, cy - halfH); ctx.lineTo(cx - halfW, cy + halfH); ctx.lineTo(cx, cy + halfH);
+        } else {
+          // 左上半
+          ctx.moveTo(cx - halfW, cy - halfH); ctx.lineTo(cx + halfW, cy - halfH); ctx.lineTo(cx, cy + halfH);
+        }
+        ctx.closePath(); ctx.fill();
+
+        // 翻转（镜像）后的左半：随 flip 逐渐“翻”过去
+        const alpha = 0.15 + 0.75 * this.flip;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#f472b6";
+        ctx.beginPath();
+        if (this.axis === "vertical") {
+          // 左半沿竖轴对称 → 翻到右侧：和右半重合
+          ctx.moveTo(cx, cy - halfH); ctx.lineTo(cx + halfW, cy - halfH); ctx.lineTo(cx + halfW, cy + halfH); ctx.lineTo(cx, cy + halfH);
+        } else {
+          // 左上半沿对角线 y=x 对称 → 翻到右下：和右半不重合
+          ctx.moveTo(cx, cy - halfH); ctx.lineTo(cx + halfW, cy + halfH); ctx.lineTo(cx, cy + halfH);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 结论
+        const isSym = this.axis === "vertical" || isSquare;
+        drawPill(ctx, w / 2, h * 0.88, isSym ? "翻转后完全重合 → 是对称轴 ✓" : "翻转后对不上 → 这条线不是对称轴 ✗", { size: 15, color: isSym ? "#34d399" : "#f87171", bg: "rgba(10,14,28,0.75)" });
+        drawTag(ctx, 8, 10, this.axis === "vertical" ? "竖对称轴：两边重合" : "对角线：长方形对不上，正方形可以", "rgba(108,140,255,0.85)");
+      }
+
+      /* ---- 平移 ---- */
+      drawMove(ctx, w, h) {
+        const baseX = w * 0.16, y = h * 0.55;
+        const dx = this.dx * w * 0.5;
+        const house = (x, color, alpha) => {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 60, 46);
+          ctx.beginPath();
+          ctx.moveTo(x - 6, y); ctx.lineTo(x + 30, y - 34); ctx.lineTo(x + 66, y);
+          ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 1;
+        };
+        house(baseX, "rgba(108,140,255,0.4)", 0.45);   // 原位置（淡）
+        house(baseX + dx, "rgba(34,211,238,0.85)", 1);  // 移动后
+        // 箭头
+        drawArrow(ctx, baseX + 70, y + 60, baseX + dx - 8, y + 60, { color: "#fbbf24", width: 2.5, head: 11 });
+        drawPill(ctx, (baseX + baseX + dx) / 2, y + 90, "平移：只改变位置，形状大小方向都不变", { size: 14, bg: "rgba(10,14,28,0.75)" });
+        drawTag(ctx, 8, 10, "平移", "rgba(34,211,238,0.85)");
+      }
+
+      /* ---- 旋转 ---- */
+      drawRot(ctx, w, h) {
+        const cx = w / 2, cy = h * 0.55;
+        const r = Math.min(w * 0.16, h * 0.24);
+        const tri = [[0, -r], [r * 0.9, r * 0.6], [-r * 0.9, r * 0.6]];
+        const rot = this.angle * Math.PI / 180;
+        // 原图（淡）
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = "rgba(108,140,255,0.8)";
+        ctx.beginPath();
+        tri.forEach((p, i) => { const x = cx + p[0], y = cy + p[1]; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+        // 旋转后
+        ctx.fillStyle = "rgba(244,114,182,0.85)";
+        ctx.beginPath();
+        tri.forEach((p, i) => {
+          const x = cx + p[0] * Math.cos(rot) - p[1] * Math.sin(rot);
+          const y = cy + p[0] * Math.sin(rot) + p[1] * Math.cos(rot);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.closePath(); ctx.fill();
+        // 中心点
+        ctx.fillStyle = "#f87171";
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, TAU); ctx.stroke();
+        drawPill(ctx, cx, cy + r + 36, `旋转中心（红点）+ ${this.angle}°`, { size: 14, bg: "rgba(10,14,28,0.75)" });
+        drawTag(ctx, 8, 10, "旋转：绕中心转，形状大小不变", "rgba(244,114,182,0.85)");
+      }
+    }
+
+    const anim = new SymmScene("scene");
+  </script>
+</body>
+</html>

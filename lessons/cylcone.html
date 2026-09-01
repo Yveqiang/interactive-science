@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="圆柱与圆锥：侧面展开是长方形，等底等高时圆柱体积是圆锥的 3 倍。" />
+  <title>圆柱与圆锥 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧻</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 六年级</div>
+      <h1>🧻 圆柱与圆锥</h1>
+      <p class="lede">圆柱的侧面展开是一个长方形；等底等高的圆柱和圆锥，圆柱的体积正好是圆锥的 <strong>3 倍</strong>——⅓ 千万别丢！</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>圆柱</h2>
+      <p>
+        圆柱由两个<strong>底面（圆）</strong>和一个<strong>侧面</strong>组成。
+        把侧面沿着一条高剪开摊平，就是一个<strong>长方形</strong>：长 = 底面周长 2πr，宽 = 圆柱的高 h。
+      </p>
+      <span class="formula">侧面积 = 2πrh &nbsp;·&nbsp; 表面积 = 侧面积 + 2×底面积</span>
+      <p>
+        水桶没有盖子，表面积只要加 <strong>1</strong> 个底面；烟囱两端都空，只算侧面积。
+      </p>
+
+      <h2>圆锥：⅓ 从哪来？</h2>
+      <p>
+        做一个和圆锥<strong>等底等高</strong>的圆柱，把圆锥里的“水”倒进圆柱——
+        正好倒满圆柱的 <strong>三分之一</strong>。也就是说：
+      </p>
+      <span class="formula">V<sub>锥</sub> = <span class="hl">⅓</span> × 底面积 × 高 = ⅓πr²h &nbsp;·&nbsp; V<sub>柱</sub> = πr²h = 3 × V<sub>锥</sub></span>
+
+      <h2>高频误区</h2>
+      <ul>
+        <li>❌ 圆锥体积忘乘 ⅓ —— 等底等高时圆柱是圆锥的 3 倍。</li>
+        <li>❌ 看到“圆柱是圆锥的 3 倍”就乱套 —— 前提是<strong>等底等高</strong>，题目没给这个条件就不能直接用。</li>
+        <li>❌ 圆柱侧面展开想成正方形 —— 长是 2πr，宽是 h，只有 2πr = h 时才是正方形。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>「圆柱」模式：点「展开」，看侧面变成一个长方形，长 = 2πr。</li>
+        <li>「圆锥」模式：点「倒水」，圆锥里的水正好装满圆柱的三分之一。</li>
+        <li>把半径调成 2 倍：底面积变 4 倍，体积也跟着变 4 倍。</li>
+      </ul>
+
+      <div class="tip">
+        冰淇淋蛋筒就是圆锥，杯装冰淇淋是圆柱——同样价钱，哪个更划算？算算体积就知道啦！
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="circarea.html">← 上一课：圆的周长与面积</a>
+      <a class="nav-btn" href="../index.html">返回课程列表 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class CylConeScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.mode = "cyl";     // cyl | cone
+        this.r = 2; this.h = 3;
+        this.u = 0;            // 圆柱展开
+        this.pour = 0;         // 圆锥倒水进度
+        this.playing = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+
+        const modeGroup = document.createElement("div");
+        modeGroup.className = "filter-group";
+        const mCyl = document.createElement("button"); mCyl.className = "filter-btn active"; mCyl.textContent = "圆柱（展开）";
+        const mCone = document.createElement("button"); mCone.className = "filter-btn"; mCone.textContent = "圆锥（倒水）";
+        const playBtn = makeBtn("▶ 播放", () => { this.playing = !this.playing; this.u = 0; this.pour = 0; playBtn.textContent = this.playing ? "⏸ 暂停" : "▶ 播放"; }, { primary: true });
+        const resetBtn = makeBtn("↺ 重置", () => { this.playing = false; this.u = 0; this.pour = 0; playBtn.textContent = "▶ 播放"; }, {});
+
+        const setMode = (m) => {
+          this.mode = m;
+          mCyl.classList.toggle("active", m === "cyl");
+          mCone.classList.toggle("active", m === "cone");
+          this.u = 0; this.pour = 0;
+        };
+        mCyl.addEventListener("click", () => setMode("cyl"));
+        mCone.addEventListener("click", () => setMode("cone"));
+        modeGroup.append(mCyl, mCone);
+
+        const r = makeSlider({ id: "sl-r", label: "半径 r", min: 1, max: 3, step: 0.5, value: this.r, onInput: v => { this.r = v; } });
+        const h = makeSlider({ id: "sl-h", label: "高 h", min: 2, max: 5, step: 0.5, value: this.h, onInput: v => { this.h = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), modeGroup, makeSep(), r.row, h.row);
+      }
+
+      update(dt) {
+        if (!this.playing) return;
+        if (this.mode === "cyl") {
+          this.u += dt * 0.4;
+          if (this.u >= 1) { this.u = 1; this.playing = false; }
+        } else {
+          this.pour += dt * 0.25;
+          if (this.pour >= 1) { this.pour = 1; this.playing = false; }
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+        this.mode === "cyl" ? this.drawCyl(ctx, w, h) : this.drawCone(ctx, w, h);
+      }
+
+      /* ---- 圆柱展开 ---- */
+      drawCyl(ctx, w, h) {
+        const r = this.r, hh = this.h;
+        const u = clamp(this.u, 0, 1);
+        const ease = u * u * (3 - 2 * u);
+        const unit = Math.min(w * 0.05, h * 0.09);
+        const rPx = r * unit, hPx = hh * unit;
+        const cx = w * 0.3, cy = h * 0.55;
+
+        // 侧面：宽度从 2r 展开到 2πr
+        const sideW0 = 2 * rPx, sideW1 = 2 * Math.PI * rPx;
+        const sideW = lerp(sideW0, sideW1, ease);
+        ctx.fillStyle = "rgba(34,211,238,0.6)";
+        ctx.fillRect(cx - sideW / 2, cy - hPx, sideW, hPx);
+        ctx.strokeStyle = "rgba(34,211,238,0.95)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - sideW / 2, cy - hPx, sideW, hPx);
+
+        // 标注（展开后）
+        if (u > 0.5) {
+          ctx.fillStyle = "#fff";
+          ctx.font = "700 14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`长 = 2πr ≈ ${fmt(TAU * r, 2)}`, cx, cy - hPx - 12);
+          ctx.save();
+          ctx.translate(cx - sideW / 2 - 12, cy - hPx / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(`宽 = 高 ${hh}`, 0, 0);
+          ctx.restore();
+        }
+
+        // 两个底面：从椭圆贴回 → 右侧展开成圆
+        const circleCX = cx + sideW1 / 2 + rPx * 2 + 20;
+        const drawBase = (ey, label) => {
+          const tcx = lerp(cx, circleCX, ease);
+          const tcy = lerp(ey, ey, 0);
+          const ry = lerp(rPx * 0.32, rPx, ease);
+          ctx.fillStyle = "rgba(251,191,36,0.55)";
+          ctx.beginPath(); ctx.ellipse(tcx, tcy, rPx, ry, 0, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "rgba(251,191,36,0.95)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          if (u > 0.5) {
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.font = "12px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(label, tcx, tcy + rPx + 16);
+          }
+        };
+        drawBase(cy - hPx, "底面（圆）");
+        drawBase(cy, "底面（圆）");
+
+        // 圆柱体积
+        const V = Math.PI * r * r * hh;
+        drawPill(ctx, w / 2, h - 22, `侧面积 = 2πrh ≈ ${fmt(TAU * r * hh, 2)} · 体积 V = πr²h ≈ ${fmt(V, 2)}`, { size: 14, bg: "rgba(10,14,28,0.75)" });
+        drawTag(ctx, 8, 10, "圆柱侧面展开 = 长方形（长 2πr，宽 h）", "rgba(34,211,238,0.85)");
+      }
+
+      /* ---- 圆锥倒水 ---- */
+      drawCone(ctx, w, h) {
+        const r = this.r, hh = this.h;
+        const p = clamp(this.pour, 0, 1);
+        const unit = Math.min(w * 0.045, h * 0.08);
+        const rPx = r * unit, hPx = hh * unit;
+
+        // 左：圆锥；右：圆柱（等底等高）
+        const coneX = w * 0.28, cylX = w * 0.72;
+        const baseY = h * 0.62;
+        const liquid = "rgba(56,189,248,0.75)";
+
+        // --- 圆锥 ---
+        const coneLevel = p < 0.5 ? p * 2 : 1 - (p - 0.5) * 2;   // 0→1→0
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(coneX, baseY - hPx);          // 顶点
+        ctx.lineTo(coneX - rPx, baseY);          // 底左
+        ctx.lineTo(coneX + rPx, baseY);          // 底右
+        ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(coneX, baseY, rPx, rPx * 0.28, 0, 0, Math.PI); ctx.stroke();
+        // 液体
+        if (coneLevel > 0.02) {
+          const ly = baseY - hPx * coneLevel;
+          ctx.fillStyle = liquid;
+          ctx.beginPath();
+          ctx.moveTo(coneX, baseY); ctx.lineTo(coneX - rPx * coneLevel, ly);
+          ctx.lineTo(coneX + rPx * coneLevel, ly);
+          ctx.closePath(); ctx.fill();
+        }
+        drawPill(ctx, coneX, baseY + 34, "圆锥 V = ⅓πr²h", { size: 13, color: "#fbbf24", bg: "rgba(10,14,28,0.7)" });
+
+        // --- 圆柱 ---
+        const cylLevel = p < 0.5 ? 0 : (p - 0.5) * 2 * (1 / 3); // 0→1/3
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(cylX - rPx, baseY - hPx, 2 * rPx, hPx);
+        ctx.beginPath(); ctx.ellipse(cylX, baseY - hPx, rPx, rPx * 0.28, 0, 0, TAU); ctx.stroke();
+        // 液体
+        if (cylLevel > 0.005) {
+          const ly = baseY - hPx * cylLevel;
+          ctx.fillStyle = liquid;
+          ctx.fillRect(cylX - rPx + 1.5, ly, 2 * rPx - 3, baseY - ly);
+          ctx.beginPath(); ctx.ellipse(cylX, ly, rPx, rPx * 0.28, 0, 0, Math.PI); ctx.fill();
+        }
+        drawPill(ctx, cylX, baseY + 34, "圆柱 V = πr²h", { size: 13, color: "#34d399", bg: "rgba(10,14,28,0.7)" });
+
+        // 结论
+        let msg;
+        if (p < 0.02) msg = "等底等高的圆锥与圆柱（水准备中…）";
+        else if (p < 0.5) msg = "圆锥里装满了水（这就是 ⅓πr²h）";
+        else if (p < 0.98) msg = "倒！圆锥的水只能装满圆柱的 ⅓";
+        else msg = "圆柱 = 3 × 圆锥 🎉 所以圆锥要乘 ⅓";
+        drawPill(ctx, w / 2, h - 22, msg, { size: 15, bg: "rgba(10,14,28,0.78)" });
+        drawTag(ctx, 8, 10, "等底等高：圆柱体积 = 3 × 圆锥体积", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new CylConeScene("scene");
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="三角形三边关系：任意两边之和大于第三边，差一点都不行。" />
+  <title>三角形三边关系 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥢</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 五年级</div>
+      <h1>🥢 三角形三边关系</h1>
+      <p class="lede">随便抓三根小棒就能围成三角形吗？当然不是！三角形的三条边必须满足：<strong>任意两边之和大于第三边</strong>。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>一条铁律</h2>
+      <span class="formula">任意两边之和 <span class="hl">&gt;</span> 第三边</span>
+      <p>
+        “任意”两个字很关键：要<strong>三条</strong>不等式都成立才行——
+        a + b &gt; c、a + c &gt; b、b + c &gt; a，缺一不可。
+      </p>
+      <p>
+        为什么？因为三角形是“闭合”的：如果两条短边加起来都不如第三条长，
+        那两条短边首尾相连也够不着第三边，根本合不上。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>三根小棒长度分别是 3、4、5：3+4&gt;5、3+5&gt;4、4+5&gt;3，三条都成立 → 能围成！</li>
+        <li>把最长那根改成 8：3+4=7 &lt; 8，两条短棒够不着 → 围不成。</li>
+        <li>特别注意：两边之和<strong>等于</strong>第三边也不行（比如 1、1、2），它们只能拼成一条“躺平”的线。</li>
+        <li>点几个预设组合，快速体验能围与不能围。</li>
+      </ul>
+
+      <div class="tip">
+        判断小技巧：只要检查<strong>两条最短边之和 &gt; 最长边</strong>就够了（其他两条不等式自动成立）。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="symm.html">← 上一课：图形的运动</a>
+      <a class="nav-btn" href="trisum.html">下一课：内角和 180° →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class TriStickScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.a = 3; this.b = 4; this.c = 5;
+        this.tryT = 0;          // 尝试动画
+        this.attempting = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const tryBtn = makeBtn("🥢 试着围三角形", () => { this.tryT = 0; this.attempting = true; }, { primary: true });
+
+        const a = makeSlider({ id: "sl-a", label: "小棒①", min: 1, max: 8, step: 0.5, value: this.a, onInput: v => { this.a = v; this.attempting = false; } });
+        const b = makeSlider({ id: "sl-b", label: "小棒②", min: 1, max: 8, step: 0.5, value: this.b, onInput: v => { this.b = v; this.attempting = false; } });
+        const c = makeSlider({ id: "sl-c", label: "小棒③", min: 1, max: 8, step: 0.5, value: this.c, onInput: v => { this.c = v; this.attempting = false; } });
+
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        [[3, 4, 5], [2, 3, 6], [5, 5, 5], [2, 2, 5], [1, 1, 2], [4, 7, 4]].forEach(([x, y, z]) => {
+          const btn = document.createElement("button");
+          btn.className = "filter-btn";
+          btn.textContent = `${x}, ${y}, ${z}`;
+          btn.addEventListener("click", () => {
+            this.a = x; this.b = y; this.c = z;
+            a.set(x); b.set(y); c.set(z);
+            this.attempting = false;
+          });
+          g.append(btn);
+        });
+
+        box.append(tryBtn, makeSep(), a.row, b.row, c.row, makeSep(), g);
+      }
+
+      update(dt) {
+        if (this.attempting && this.tryT < 1) this.tryT = Math.min(1, this.tryT + dt / 1.1);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const a = this.a, b = this.b, c = this.c;
+        const ok = a + b > c && a + c > b && b + c > a;
+        const unit = Math.min(w * 0.055, h * 0.075);
+        const ease = this.tryT * this.tryT * (3 - 2 * this.tryT);
+
+        if (ok && this.tryT >= 0.01) {
+          // 围成三角形：底边 c，用余弦定理算顶点
+          const cosA = (b * b + c * c - a * a) / (2 * b * c);
+          const baseY = h * 0.62;
+          const x0 = w * 0.5 - (c * unit) / 2, x1 = w * 0.5 + (c * unit) / 2;
+          const apexX = x0 + b * unit * cosA;
+          const apexY = baseY - Math.sqrt(b * b - (b * cosA) ** 2) * unit;
+
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 10; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x1, baseY); ctx.stroke();
+          ctx.strokeStyle = "#22d3ee";
+          ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(apexX, apexY); ctx.stroke();
+          ctx.strokeStyle = "#f472b6";
+          ctx.beginPath(); ctx.moveTo(x1, baseY); ctx.lineTo(apexX, apexY); ctx.stroke();
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "700 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`c=${c}`, (x0 + x1) / 2, baseY + 26);
+          ctx.fillText(`a=${a}`, (x0 + apexX) / 2, (baseY + apexY) / 2 - 10);
+          ctx.fillText(`b=${b}`, (x1 + apexX) / 2 + 10, (baseY + apexY) / 2);
+
+          drawPill(ctx, w / 2, h * 0.88, `✓ ${a}+${b}>${c} · ${a}+${c}>${b} · ${b}+${c}>${a} → 能围成三角形！`, { size: 14.5, color: "#34d399", bg: "rgba(10,28,20,0.8)" });
+        } else {
+          // 未尝试或围不成：平铺展示
+          const y = h * 0.6;
+          const max = Math.max(a, b, c);
+          // 排两条最短的
+          const sorted = [a, b, c].sort((x, y) => x - y);
+          const [s1, s2, s3] = sorted;
+          const gap = Math.max(0, s3 - (s1 + s2));
+
+          const stick = (x, len, color, label) => {
+            ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len * unit, y); ctx.stroke();
+            ctx.fillStyle = "#fff";
+            ctx.font = "700 13px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(label, x + (len * unit) / 2, y - 16);
+          };
+
+          const x0 = w * 0.14;
+          stick(x0, s1, "#22d3ee", `短棒 ${s1}`);
+          stick(x0 + s1 * unit, s2, "#f472b6", `短棒 ${s2}`);
+          const s12 = (s1 + s2) * unit;
+          stick(x0 + s12 + gap * unit + 24, s3, "#fbbf24", `长棒 ${s3}`);
+
+          // 红色缺口
+          if (gap > 0 && this.tryT > 0) {
+            const gx = x0 + s12 + 24 + (gap * unit) / 2;
+            ctx.strokeStyle = "#f87171";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(gx - (gap * unit) / 2, y + 22); ctx.lineTo(gx + (gap * unit) / 2, y + 22); ctx.stroke();
+            ctx.setLineDash([]);
+            drawPill(ctx, gx, y + 42, `差 ${fmt(gap, 1)}，够不着！`, { size: 12, color: "#f87171", bg: "rgba(50,15,15,0.8)" });
+          }
+
+          const verdict = this.tryT > 0
+            ? (gap > 0 ? `✗ ${s1}+${s2}=${fmt(s1 + s2, 1)} ≤ ${s3} → 围不成三角形` : `✗ ${s1}+${s2}=${fmt(s1 + s2, 1)} = ${s3} → 只能躺平成一条线`)
+            : "点「试着围三角形」看看结果";
+          drawPill(ctx, w / 2, h * 0.88, verdict, { size: 14.5, color: this.tryT > 0 ? "#f87171" : "#9aa4c0", bg: "rgba(10,14,28,0.75)" });
+        }
+
+        drawTag(ctx, 8, 10, "任意两边之和 > 第三边", "rgba(251,191,36,0.85)");
+      }
+    }
+
+    const anim = new TriStickScene("scene");
+  </script>
+</body>
+</html>

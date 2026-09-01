@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="四边形家族：长方形、正方形、平行四边形、梯形的判定与包含关系。" />
+  <title>四边形家族 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔷</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 四年级</div>
+      <h1>🔷 四边形家族</h1>
+      <p class="lede">长方形、正方形、平行四边形、梯形——它们可不是四个互不相干的图形，而是一个“家族”，有包含关系。</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>用定义来判定（关键词一个都不能少）</h2>
+      <ul>
+        <li><strong>长方形</strong>：对边相等，4 个直角。</li>
+        <li><strong>正方形</strong>：四条边相等，4 个直角（<strong>正方形是特殊的长方形</strong>）。</li>
+        <li><strong>平行四边形</strong>：<strong>两组对边分别平行</strong>（漏掉“分别”就错了）。</li>
+        <li><strong>梯形</strong>：<strong>只有一组对边平行</strong>（“只有”两个字最关键）。</li>
+      </ul>
+
+      <h2>包含关系</h2>
+      <p>
+        正方形 ⊂ 长方形 ⊂ 平行四边形。为什么？因为正方形满足长方形的所有条件，长方形又满足平行四边形的所有条件——
+        “特殊”就是“满足更多条件”。转个角度、变个样子，判定标准不变。
+      </p>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>切换四种图形，注意它们的<strong>平行标记</strong>（▶▶）和<strong>直角标记</strong>（小方框）。</li>
+        <li>点「斜着放」：平行四边形斜了还是平行四边形吗？——是的！判定看平行关系，不看摆放角度。</li>
+        <li>看右侧的家族图：正方形住在长方形里面，长方形住在平行四边形里面。</li>
+      </ul>
+
+      <div class="tip">
+        常见误区：孩子把“外形”当成定义，斜着放的平行四边形就不认识了。记住：<strong>定义说什么，图形就是什么</strong>，与怎么摆无关。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="angle.html">← 上一课：角的认识</a>
+      <a class="nav-btn" href="symm.html">下一课：图形的运动 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    const SHAPES = [
+      { name: "长方形", verts: [[0, 0], [2.2, 0], [2.2, 1.2], [0, 1.2]], desc: "对边相等，4 个直角" },
+      { name: "正方形", verts: [[0, 0], [1.2, 0], [1.2, 1.2], [0, 1.2]], desc: "四边相等，4 个直角（特殊长方形）" },
+      { name: "平行四边形", verts: [[0.35, 0], [2.55, 0], [2.2, 1.2], [0, 1.2]], desc: "两组对边分别平行" },
+      { name: "梯形", verts: [[0.45, 0], [2.15, 0], [1.85, 1.2], [0.55, 1.2]], desc: "只有一组对边平行" },
+      { name: "一般四边形", verts: [[0.2, 0], [2.3, 0.25], [1.9, 1.2], [0.3, 0.95]], desc: "无平行、无直角" },
+    ];
+
+    class QuadsScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: true });
+        this.idx = 2;
+        this.cur = SHAPES[2].verts.map(v => [...v]);
+        this.to = SHAPES[2].verts.map(v => [...v]);
+        this.morphT = 1;
+        this.rot = 0;
+        this.rotTarget = 0;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const g = document.createElement("div");
+        g.className = "filter-group";
+        SHAPES.forEach((s, i) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (i === this.idx ? " active" : "");
+          b.textContent = s.name;
+          b.addEventListener("click", () => {
+            if (i === this.idx) return;
+            this.from = this.cur.map(v => [...v]);
+            this.to = s.verts.map(v => [...v]);
+            this.morphT = 0;
+            this.idx = i;
+            g.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+          });
+          g.append(b);
+        });
+
+        const tiltBtn = makeBtn("↻ 斜着放 / 摆正", () => {
+          this.rotTarget = this.rotTarget === 0 ? 0.42 : 0;
+        }, { primary: true, title: "转动图形，看看判定是否改变" });
+
+        box.append(g, makeSep(), tiltBtn);
+      }
+
+      update(dt) {
+        if (this.morphT < 1) {
+          this.morphT = Math.min(1, this.morphT + dt / 0.6);
+          const e = this.morphT * this.morphT * (3 - 2 * this.morphT);
+          this.cur = this.cur.map((v, i) => [lerp(this.from[i][0], this.to[i][0], e), lerp(this.from[i][1], this.to[i][1], e)]);
+        }
+        this.rot += (this.rotTarget - this.rot) * Math.min(1, dt * 4);
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const shape = SHAPES[this.idx];
+        const cxp = w * 0.3, cyp = h * 0.52;
+        const scale = Math.min(w * 0.2, h * 0.28);
+
+        ctx.save();
+        ctx.translate(cxp, cyp);
+        ctx.rotate(this.rot);
+        ctx.scale(scale, scale);
+        ctx.translate(-1.2, -0.6); // 让图形大致居中
+
+        // 多边形
+        ctx.fillStyle = "rgba(108,140,255,0.35)";
+        ctx.beginPath();
+        this.cur.forEach((v, i) => i === 0 ? ctx.moveTo(v[0], v[1]) : ctx.lineTo(v[0], v[1]));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#6c8cff";
+        ctx.lineWidth = 2 / scale;
+        ctx.stroke();
+
+        // 平行标记（两组对边）
+        const edges = [[0, 1], [1, 2], [2, 3], [3, 0]];
+        const pairs = [[edges[0], edges[2]], [edges[1], edges[3]]];
+        for (const [e1, e2] of pairs) {
+          const v1 = this.cur[e1[1]], v0 = this.cur[e1[0]];
+          const w1 = this.cur[e2[1]], w0 = this.cur[e2[0]];
+          const d1 = [v1[0] - v0[0], v1[1] - v0[1]];
+          const d2 = [w1[0] - w0[0], w1[1] - w0[1]];
+          const cross = d1[0] * d2[1] - d1[1] * d2[0];
+          if (Math.abs(cross) < 0.001) {
+            this.parallelMark(ctx, v0, v1, "#22d3ee");
+            this.parallelMark(ctx, w0, w1, "#22d3ee");
+          }
+        }
+
+        // 直角标记
+        for (let i = 0; i < 4; i++) {
+          const p0 = this.cur[(i + 3) % 4], p1 = this.cur[i], p2 = this.cur[(i + 1) % 4];
+          const a = [p1[0] - p0[0], p1[1] - p0[1]];
+          const b = [p2[0] - p1[0], p2[1] - p1[1]];
+          const dot = a[0] * b[0] + a[1] * b[1];
+          if (Math.abs(dot) < 0.001) {
+            const s = 0.16;
+            const dir1 = this.norm(a), dir2 = this.norm(b);
+            ctx.strokeStyle = "#34d399";
+            ctx.lineWidth = 1.6 / scale;
+            ctx.beginPath();
+            ctx.moveTo(p1[0] + dir1[0] * s, p1[1] + dir1[1] * s);
+            ctx.lineTo(p1[0] + dir1[0] * s + dir2[0] * s, p1[1] + dir1[1] * s + dir2[1] * s);
+            ctx.lineTo(p1[0] + dir2[0] * s, p1[1] + dir2[1] * s);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 名称 + 描述
+        drawPill(ctx, cxp, h * 0.88, `${shape.name}：${shape.desc}`, { size: 14, bg: "rgba(10,14,28,0.75)" });
+        drawTag(ctx, 8, 10, "▶▶ 表示两条边平行", "rgba(34,211,238,0.85)");
+
+        /* ---- 家族包含关系图 ---- */
+        const vx = w * 0.68, vy = h * 0.22, vw = w * 0.26, vh = h * 0.62;
+        ctx.fillStyle = "rgba(108,140,255,0.14)";
+        roundRect(ctx, vx, vy, vw, vh, 12); ctx.fill();
+        ctx.strokeStyle = "rgba(108,140,255,0.5)"; ctx.lineWidth = 1.6;
+        roundRect(ctx, vx, vy, vw, vh, 12); ctx.stroke();
+        ctx.fillStyle = "rgba(34,211,238,0.16)";
+        roundRect(ctx, vx + vw * 0.09, vy + vh * 0.22, vw * 0.82, vh * 0.6, 10); ctx.fill();
+        ctx.strokeStyle = "rgba(34,211,238,0.5)";
+        roundRect(ctx, vx + vw * 0.09, vy + vh * 0.22, vw * 0.82, vh * 0.6, 10); ctx.stroke();
+        ctx.fillStyle = "rgba(52,211,153,0.2)";
+        roundRect(ctx, vx + vw * 0.26, vy + vh * 0.42, vw * 0.48, vh * 0.26, 8); ctx.fill();
+        ctx.strokeStyle = "rgba(52,211,153,0.6)";
+        roundRect(ctx, vx + vw * 0.26, vy + vh * 0.42, vw * 0.48, vh * 0.26, 8); ctx.stroke();
+
+        ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#93c5fd";
+        ctx.fillText("平行四边形", vx + 12, vy + 20);
+        ctx.fillStyle = "#67e8f9";
+        ctx.fillText("长方形", vx + vw * 0.09 + 10, vy + vh * 0.22 + 20);
+        ctx.fillStyle = "#86efac";
+        ctx.fillText("正方形", vx + vw * 0.26 + 10, vy + vh * 0.42 + 18);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.font = "11px sans-serif";
+        ctx.fillText("梯形：只有一组对边平行", vx + 12, vy + vh - 14);
+      }
+
+      norm(v) {
+        const l = Math.hypot(v[0], v[1]) || 1;
+        return [v[0] / l, v[1] / l];
+      }
+
+      parallelMark(ctx, p0, p1, color) {
+        const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+        const l = Math.hypot(dx, dy) || 1;
+        const ux = dx / l, uy = dy / l;
+        const px = -uy, py = ux;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        for (const off of [-1, 1]) {
+          const sx = mx + px * 0.09 * off, sy = my + py * 0.09 * off;
+          ctx.beginPath();
+          ctx.moveTo(sx - ux * 0.09, sy - uy * 0.09);
+          ctx.lineTo(sx + ux * 0.09, sy + uy * 0.09);
+          ctx.stroke();
+        }
+      }
+    }
+
+    const anim = new QuadsScene("scene");
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="长方体与表面积：展开成平面图，数一数 6 个面；无盖鱼缸、通风管要少算几个面？" />
+  <title>长方体与表面积 · 互动科普</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html"><span class="logo">🧪</span><span>互动科普</span></a>
+      <div class="header-spacer"></div>
+      <a class="header-link" href="../index.html#courses">全部课程</a>
+      <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">☀️</button>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-head">
+      <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#courses">课程</a> / 基础数学 · 五年级</div>
+      <h1>🧊 长方体与表面积</h1>
+      <p class="lede">把长方体沿棱剪开、摊成一张平面图，6 个面清清楚楚。给鱼缸做盖子、给烟囱贴皮，到底要算几个面？</p>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-canvas-wrap">
+        <canvas id="scene" style="--ratio: 16 / 9"></canvas>
+      </div>
+      <div class="demo-controls" id="controls"></div>
+    </div>
+
+    <div class="lesson-body">
+      <h2>表面积 = 6 个面的面积之和</h2>
+      <p>
+        长方体有 6 个面，对面完全相同：<strong>前=后、左=右、上=下</strong>。
+        所以表面积公式是两两成对算的：
+      </p>
+      <span class="formula">S = 2×(长×宽 + 长×高 + 宽×高) = <span class="hl">2(lw + lh + wh)</span></span>
+
+      <h2>漏面是最大的坑</h2>
+      <ul>
+        <li><strong>无盖鱼缸 / 游泳池内壁</strong>：没有盖子，少算 1 个面：S = lw + 2lh + 2wh。</li>
+        <li><strong>通风管 / 烟囱</strong>：两头都是通的，少算 2 个面：S = 2lh + 2wh。</li>
+        <li>❌ 表面积大的立体体积一定更大 —— 表面积是“皮”，体积是“瓤”，没有必然关系。</li>
+      </ul>
+
+      <h2>试试看</h2>
+      <ul>
+        <li>点「▶ 展开」：6 个面摊平成一张十字形的网，颜色相同的面是相对的。</li>
+        <li>切换 <strong>无盖 / 通风管</strong>：看看哪个面被去掉了，公式跟着变。</li>
+        <li>改变长、宽、高，观察表面积和体积（V = l×w×h）的变化。</li>
+      </ul>
+
+      <div class="tip">
+        遇到“少面”问题先画图：把要求的物体画出来，数一数到底有几个面露在外面，再套公式，就不会漏面了。
+      </div>
+    </div>
+
+    <div class="lesson-nav">
+      <a class="nav-btn" href="measure.html">← 上一课：周长·面积·体积</a>
+      <a class="nav-btn" href="triarea.html">下一课：三角形面积 →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><b>互动科普</b> · 让知识动起来 — 纯前端构建，无需安装，任意设备打开即用</p>
+  </footer>
+
+  <script src="../js/common.js"></script>
+  <script>
+    "use strict";
+
+    class CuboidScene extends AnimBase {
+      constructor(canvas) {
+        super(canvas, { autoStart: false });
+        this.l = 3; this.w = 2; this.h = 2;
+        this.u = 0;                 // 展开进度
+        this.cover = "full";        // full | noTop | duct
+        this.playing = false;
+        this.initControls();
+      }
+
+      initControls() {
+        const box = document.getElementById("controls");
+        const playBtn = makeBtn("▶ 展开", () => {
+          if (this.u >= 0.99) { this.u = 0; }
+          this.playing = !this.playing;
+          playBtn.textContent = this.playing ? "⏸ 暂停" : "▶ 展开";
+        }, { primary: true });
+        const resetBtn = makeBtn("↺ 收起", () => { this.u = 0; this.playing = false; playBtn.textContent = "▶ 展开"; }, { title: "回到立体" });
+
+        const coverGroup = document.createElement("div");
+        coverGroup.className = "filter-group";
+        const mk = (label, mode) => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (mode === this.cover ? " active" : "");
+          b.textContent = label;
+          b.addEventListener("click", () => { this.cover = mode; coverGroup.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); });
+          return b;
+        };
+        coverGroup.append(mk("全封闭 6 面", "full"), mk("无盖 5 面", "noTop"), mk("通风管 4 面", "duct"));
+
+        const l = makeSlider({ id: "sl-l", label: "长 l", min: 1, max: 4, step: 1, value: this.l, onInput: v => { this.l = v; } });
+        const w = makeSlider({ id: "sl-w", label: "宽 w", min: 1, max: 4, step: 1, value: this.w, onInput: v => { this.w = v; } });
+        const h = makeSlider({ id: "sl-h", label: "高 h", min: 1, max: 4, step: 1, value: this.h, onInput: v => { this.h = v; } });
+
+        box.append(playBtn, resetBtn, makeSep(), coverGroup, makeSep(), l.row, w.row, h.row);
+      }
+
+      update(dt) {
+        if (this.playing) {
+          this.u += dt * 0.5;
+          if (this.u >= 1) { this.u = 1; this.playing = false; }
+        }
+      }
+
+      draw(ctx) {
+        const { w, h } = this;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 40);
+
+        const l = this.l, wd = this.w, hh = this.h;
+        const u = clamp(this.u, 0, 1);
+        const ease = u * u * (3 - 2 * u);
+        const unit = Math.min(w * 0.045, h * 0.09);
+
+        /* 3D 顶点 */
+        const V = (x, y, z) => [x * unit, y * unit * 0.5, z * unit];
+        const v0 = V(0, 0, 0), v1 = V(l, 0, 0), v2 = V(l, wd, 0), v3 = V(0, wd, 0);
+        const v4 = V(0, 0, hh), v5 = V(l, 0, hh), v6 = V(l, wd, hh), v7 = V(0, wd, hh);
+        const pr = (p, ox, oy) => [ox + p[0] + p[1] * 0.5, oy - p[2] + p[1] * 0.5];
+        const ox = w * 0.5, oy = h * 0.52;
+
+        /* 6 个面（3D 顶点 → 屏幕坐标 + 展开后位置） */
+        const faces = [
+          { key: "front", verts: [v0, v1, v5, v4], color: "rgba(34,211,238,0.75)", label: "前" },
+          { key: "back", verts: [v3, v2, v6, v7], color: "rgba(34,211,238,0.45)", label: "后" },
+          { key: "right", verts: [v1, v2, v6, v5], color: "rgba(244,114,182,0.7)", label: "右" },
+          { key: "left", verts: [v0, v4, v7, v3], color: "rgba(244,114,182,0.4)", label: "左" },
+          { key: "top", verts: [v4, v5, v6, v7], color: "rgba(251,191,36,0.7)", label: "上" },
+          { key: "bottom", verts: [v0, v3, v2, v1], color: "rgba(251,191,36,0.4)", label: "下" },
+        ];
+
+        // 展开图（十字形）：以 front 中心为原点，最后统一缩放居中
+        const lw = l * unit, ww = wd * unit, hhPx = hh * unit;
+        const gap = unit * 0.9;
+        const netPos = {
+          front: [[-lw / 2, -hhPx / 2], [lw / 2, -hhPx / 2], [lw / 2, hhPx / 2], [-lw / 2, hhPx / 2]],
+          back: [[-lw / 2, -hhPx / 2 - hhPx - gap], [lw / 2, -hhPx / 2 - hhPx - gap], [lw / 2, -hhPx / 2 - gap], [-lw / 2, -hhPx / 2 - gap]],
+          top: [[-lw / 2, -hhPx / 2 - hhPx - gap - ww - gap], [lw / 2, -hhPx / 2 - hhPx - gap - ww - gap], [lw / 2, -hhPx / 2 - hhPx - gap - gap], [-lw / 2, -hhPx / 2 - hhPx - gap - gap]],
+          bottom: [[-lw / 2, hhPx / 2 + gap], [lw / 2, hhPx / 2 + gap], [lw / 2, hhPx / 2 + ww + gap], [-lw / 2, hhPx / 2 + ww + gap]],
+          left: [[-lw / 2 - ww - gap, -hhPx / 2], [-lw / 2 - gap, -hhPx / 2], [-lw / 2 - gap, hhPx / 2], [-lw / 2 - ww - gap, hhPx / 2]],
+          right: [[lw / 2 + gap, -hhPx / 2], [lw / 2 + ww + gap, -hhPx / 2], [lw / 2 + ww + gap, hhPx / 2], [lw / 2 + gap, hhPx / 2]],
+        };
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+        for (const k in netPos) for (const p of netPos[k]) {
+          minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+          minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+        }
+        const ns = Math.min(1, (h * 0.82) / (maxY - minY), (w * 0.94) / (maxX - minX));
+        const toNet = (p) => [w / 2 + (p[0] - (minX + maxX) / 2) * ns, h / 2 + (p[1] - (minY + maxY) / 2) * ns];
+
+        // 移除的面
+        const removed = this.cover === "noTop" ? ["top"] : this.cover === "duct" ? ["top", "bottom"] : [];
+
+        for (const f of faces) {
+          if (removed.includes(f.key)) continue;
+          const poly = f.verts.map((p, i) => {
+            const [px, py] = pr(p, ox, oy);
+            const [qxx, qyy] = toNet(netPos[f.key][i]);
+            return [lerp(px, qxx, ease), lerp(py, qyy, ease)];
+          });
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          poly.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.65)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          // 面的标签（展开后）
+          if (u > 0.5) {
+            let mx = 0, my = 0;
+            poly.forEach(p => { mx += p[0]; my += p[1]; });
+            mx /= 4; my /= 4;
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            ctx.font = "700 13px sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(f.label, mx, my);
+          }
+        }
+
+        // 被移除的面：画灰色虚线轮廓提示
+        if (removed.length) {
+          ctx.strokeStyle = "rgba(255,255,255,0.25)";
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 4]);
+          for (const key of removed) {
+            const poly = faces.find(f => f.key === key).verts.map((p, i) => {
+              const [px, py] = pr(p, ox, oy);
+              const [qxx, qyy] = toNet(netPos[key][i]);
+              return [lerp(px, qxx, ease), lerp(py, qyy, ease)];
+            });
+            ctx.beginPath();
+            poly.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+            ctx.closePath(); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+
+        // 公式
+        const lwV = l * wd, lhV = l * hh, whV = wd * hh;
+        let S, desc;
+        if (this.cover === "full") { S = 2 * (lwV + lhV + whV); desc = "2(lw + lh + wh)"; }
+        else if (this.cover === "noTop") { S = lwV + 2 * (lhV + whV); desc = "lw + 2(lh + wh)"; }
+        else { S = 2 * (lhV + whV); desc = "2(lh + wh)"; }
+        const Vv = l * wd * hh;
+        drawPill(ctx, w / 2, h - 24, `表面积 S = ${desc} = ${fmt(S, 1)} · 体积 V = lwh = ${fmt(Vv, 1)}`, { size: 14.5, bg: "rgba(10,14,28,0.78)" });
+
+        drawTag(ctx, 8, 10, "颜色相同的面：前=后、左=右、上=下", "rgba(108,140,255,0.85)");
+      }
+    }
+
+    const anim = new CuboidScene("scene");
+  </script>
+</body>
+</html>
